@@ -59,7 +59,7 @@ export interface Metric {
 export interface ResourceLink {
   label: string;
   href: string;
-  type: "report" | "presentation" | "case-study" | "paper" | "prototype" | "code" | "figma" | "document";
+  type: "report" | "presentation" | "case-study" | "paper" | "prototype" | "code" | "figma" | "document" | "video";
 }
 
 export interface ProjectImage {
@@ -480,9 +480,8 @@ export const projectsData: ProjectDetail[] = [
     },
 
     tags: ["Healthcare UX", "Human-Centered AI", "Usability Testing", "Think-Aloud", "Research Synthesis"],
-    resources: [
-      { label: "View Case Study (Portfolio Deck)", href: "/pdfs/Alex_Chea_Portfolio.pdf", type: "case-study" },
-    ],
+    resources: [],
+    restrictedNote: "Final presentation materials were prepared for the healthcare client and are not publicly available.",
   },
 
   /* =========================================================
@@ -622,7 +621,7 @@ export const projectsData: ProjectDetail[] = [
     tools: ["JavaScript", "Node.js", "Express", "Web Speech API", "OpenAI text-to-speech", "Figma"],
     resources: [
       { label: "View Source Code on GitHub", href: "https://github.com/icodealittle/whisk-whisper", type: "code" },
-      { label: "View Case Study (Portfolio Deck)", href: "/pdfs/Alex_Chea_Portfolio.pdf", type: "case-study" },
+      { label: "Watch Prototype Walkthrough", href: "https://drive.google.com/file/d/1k7P1grdSrQuyJ-V4GHTz0zCPiqyzdFj6/view?usp=sharing", type: "video" },
     ],
   },
 
