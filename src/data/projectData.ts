@@ -398,13 +398,13 @@ export const projectsData: ProjectDetail[] = [
     },
     outcomes: {
       paragraphs: [
-        "We delivered a recommendation, a future-state journey that moves sourcing and vetting to the Badavas Center when faculty opt in, and a clickable prototype.",
+        "We delivered a recommendation, a future-state journey that moves sourcing and vetting to the Badavas Center when faculty opt in, and a working front-end prototype built in TypeScript and CSS.",
         "Next steps the team identified: test the concept with faculty, widen the interview pool, and validate implementation feasibility at Bentley.",
       ],
     },
 
     tags: ["Service Design", "Stakeholder Interviews", "Journey Mapping", "Competitive Audit", "Prototyping"],
-    tools: ["Figma", "Miro"],
+    tools: ["TypeScript", "CSS", "Front-end development"],
     resources: [
       { label: "View Project Presentation", href: "/pdfs/Badavas_Experiential_Learning_Presentation.pdf", type: "presentation" },
       { label: "Open Live Prototype", href: "https://sponsor-proto-2.vercel.app/", type: "prototype" },
