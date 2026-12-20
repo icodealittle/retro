@@ -404,7 +404,7 @@ export const projectsData: ProjectDetail[] = [
     },
 
     tags: ["Service Design", "Stakeholder Interviews", "Journey Mapping", "Competitive Audit", "Prototyping"],
-    tools: ["TypeScript", "CSS", "Front-end development"],
+    tools: ["TypeScript", "CSS", "Front-end development", "Miro"],
     resources: [
       { label: "View Project Presentation", href: "/pdfs/Badavas_Experiential_Learning_Presentation.pdf", type: "presentation" },
       { label: "Open Live Prototype", href: "https://sponsor-proto-2.vercel.app/", type: "prototype" },
