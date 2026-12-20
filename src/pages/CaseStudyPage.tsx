@@ -37,6 +37,7 @@ const resourceKind: Record<string, string> = {
   code: "Code",
   figma: "Figma",
   document: "Docs",
+  video: "Video",
 };
 
 function ProjectPage({ project }: { project: Project }) {
