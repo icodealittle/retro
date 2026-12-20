@@ -83,7 +83,6 @@ No metrics, quotes, participant counts, outcomes or images were invented. Every 
 - **Fonts load from Google Fonts.** Self-hosting would remove a third-party request but needs either font files in `public/` or a `@fontsource` dependency.
 - **Welch's** has no public materials; the broken PDF link was removed and the "not publicly available" note kept.
 - **Unverified external links:** the Figma deck (EasePatch), Google Drive file (Hydra-Trim) and Vercel prototype (Badavas) could not be opened from the build environment. GitHub repositories and every local PDF were verified.
-- **Roles on the two new projects** ("Co-researcher", "Co-researcher & designer") are inferred from team authorship; the source documents don't state individual roles.
 - **Hydra-Trim timeline** keeps Nov 2024 – Apr 2025 from the previous data; the case-study PDF says November 2024 – March 2025.
 - **Lighthouse** wasn't run in this environment. The usual blockers (render-blocking CSS, oversized images, layout shift from unsized images) are addressed.
 - ESLint packages referenced by `eslint.config.js` aren't in `devDependencies`, so lint wasn't run (unchanged from before).
