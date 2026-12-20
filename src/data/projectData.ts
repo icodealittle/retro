@@ -699,7 +699,6 @@ export const projectsData: ProjectDetail[] = [
 
     tags: ["Medical Device", "Human Factors", "Patient Research", "Usability Testing", "Product Strategy"],
     resources: [
-      { label: "View Full Case Study", href: "/pdfs/Sanofi.pdf", type: "case-study" },
       {
         label: "View Project Presentation (Figma)",
         href: "https://www.figma.com/deck/w5EER5qMAfYm1QdY7cGMXO/Sanofi?node-id=232-1171&t=jfc4DMtvj8gZmeGH-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",
