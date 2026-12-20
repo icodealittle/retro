@@ -1,0 +1,79 @@
+# Redesign: AlexOS 95 → editorial studio
+
+Branch: `redesign/editorial-studio`. Stack unchanged: React 18, TypeScript, Vite 5, React Router 6, CSS Modules. No new dependencies. `npm run build` (tsc + vite build + `.htaccess` copy) passes.
+
+## Information architecture
+
+| Nav | Route | Notes |
+|---|---|---|
+| Home | `/` | Hero → Selected work → How I work → Journey → Contact |
+| Work | `/portfolio` | Kept as the canonical URL. `/work` redirects here. Filter state lives in `?category=` so filtered views can be shared. |
+| — | `/project/:id` | All 11 existing ids unchanged. Unknown ids show a 404 page instead of silently redirecting. |
+| About | `/about` | New |
+| Lab | `/lab` | New. Experiments, cognitive studies, previous iterations |
+| Contact | `/contact` | Kept. The non-functional form was removed (it only faked success). |
+| Resume | `/pdfs/Alex_chea_resume.pdf` | Opens in a new tab |
+
+`.htaccess` already rewrites every non-file path to `index.html`, so refreshes and deep links work on Apache for all routes, new ones included.
+
+## Design system
+
+**Colour** (`src/styles/tokens.css`). Light palette exactly as briefed; dark palette selected by system preference or the header toggle (saved in `localStorage`, applied before first paint). Warm (#C5A679) and cool (#A9C7DB) accents are decorative only, never text. Measured contrast: body text 13.8:1, secondary text 5.7:1, brand on background 8.4:1, white on brand 9.2:1, dark-mode secondary 9.2:1. UI borders that carry meaning (secondary buttons, filter chips) use `--color-border-strong` at 3.5:1.
+
+**Type.** Space Grotesk (display), Inter (body/navigation), IBM Plex Mono (metadata, dates, numbers). All sizes use `clamp()`. Long-form text is capped at 68ch.
+
+**Space and grid.** 8px scale (`--space-1` … `--space-16`), 12-column grid (`.grid-12`), 1360px max width, fluid gutters. Radii 2–4px. Almost no shadows; structure comes from hairlines and alignment.
+
+**AlexOS 95 traces.** Mono metadata, `AC/01` project numbering, an `OS/95→26` version tag, a faint engineering grid on project plates, and a terminal-style listing in the Lab.
+
+**Motion.** 150–300ms. Route fade, hover nudges, menu drop. All motion is off under `prefers-reduced-motion`.
+
+## Architecture
+
+```
+src/
+  data/
+    projectData.ts     unchanged: still the single source of project content
+    projectMeta.ts     presentation only: categories, featured order, imagery, which metrics to surface
+    profile.ts         experience, education, skills, achievements, contact (moved out of the old Home)
+    navigation.ts
+  lib/projects.ts      joins data + meta; section order, metrics, link labelling, rating parsing
+  hooks/               usePageMeta, useTheme, useActiveSection
+  components/
+    layout/            Layout, SiteHeader, SiteFooter
+    ui/                Button, Icon, SectionHeading, Metrics (StatList, RatingBars), ResponsiveImage, ContactLinks
+    case-study/        CaseSection, TableOfContents, Gallery
+    ProjectPreview.tsx feature / split / row variants
+  pages/               Home, Work, CaseStudy, About, Lab, Contact, NotFound
+  styles/              tokens.css, global.css
+```
+
+**Adding a project:** add it to `projectData.ts`, then an entry with the same id in `projectMeta.ts` (categories, optional `featuredRank`, `lab`, images). No component changes are needed. A project without a meta entry still renders.
+
+**Case studies** render every non-empty section in a fixed narrative order (overview → research → process → analysis/insights → design → build/prototype → recommendations → outcome), so each project shows only what it has. The paragraph describing Alex's own role is lifted into a "My contribution" callout, marked "within a team" only where the existing text says so. Any subsection whose points all read `Label: x/5` is drawn as a true-zero bar chart (EasePatch usability results); the chart is a real `<table>`.
+
+## Content rules followed
+
+No metrics, quotes, participant counts, outcomes or images were invented. Every number on the site comes from `projectData.ts` or the previous Home/Contact copy. Where the project type or team setup isn't stated in existing content, the field is simply left out. New copy is limited to headings, section intros, the "How I work" summaries and the About "lenses", all grounded in existing project text. Please review those passages in your own voice.
+
+## Performance and accessibility
+
+- Bootstrap Icons CDN (render-blocking) replaced with 12 inline SVG icons.
+- All pages except Home are code-split (`React.lazy`).
+- EasePatch images and the portrait ship as WebP at 800/1600w (`public/assets/images/optimized/`), with the original files as fallback; 1.8 MB anatomy PNG → 86 KB. Images below the fold lazy-load.
+- Skip link, one `h1` per page, landmark labels, `aria-current` on nav/TOC, `aria-pressed` filter buttons with a live result count, visible focus rings, 44px touch targets, keyboard-closable mobile menu, focus moved to `main` on route change.
+- Checked with headless Chrome at 1440, 820 and 360px on all 17 routes: no horizontal overflow, no console errors, no failed requests.
+
+## Removed
+
+`Layout.tsx`, `OverlayMenu.tsx`, `Home.tsx`, `Portfolio.tsx`, `Projectdetail.tsx`, `Contact.tsx` (components), and `Contact/Home/Layout/OverlayMenu/Portfolio/Projectdetail.module.css`, `copied.css`, `responsive-utilities.css`, `retro.css`.
+
+## Known limitations
+
+- **Per-page metadata is client-side.** Titles, descriptions and OG tags update in the browser. Crawlers and link-preview bots that don't run JavaScript see the defaults in `index.html`. Fixing that needs prerendering, which is out of scope for this stack constraint.
+- **`og:image` is a relative path.** Most platforms need an absolute URL. Set it once the production domain is confirmed.
+- **Fonts load from Google Fonts.** Self-hosting would remove a third-party request but needs either font files in `public/` or a `@fontsource` dependency.
+- **Welch's** `pdfLink` points to `/pdfs/Generative_AI_Adoption_Welchs.pdf`, which doesn't exist. It is hidden behind the existing "not publicly available" notice, as before.
+- **Unlinked PDFs:** `Sanofi.pdf`, `Hydra-Trim.pdf` and `AlexOS 95.pdf` are in `public/pdfs/` but the case studies link to Figma, Google Drive and GitHub instead. Left as is.
+- **Lighthouse** wasn't run in this environment. The usual blockers (render-blocking CSS, oversized images, layout shift from unsized images) are addressed.
+- ESLint packages referenced by `eslint.config.js` aren't in `devDependencies`, so lint wasn't run (unchanged from before).
