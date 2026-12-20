@@ -1,4 +1,4 @@
-import type { ProjectImage } from "../../data/projectMeta";
+import type { ProjectImage } from "../../data/projectData";
 
 interface ResponsiveImageProps {
   image: ProjectImage;

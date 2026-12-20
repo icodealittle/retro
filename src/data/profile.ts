@@ -23,6 +23,7 @@ export interface Experience {
 export interface Education {
   institution: string;
   credential: string;
+  period: string;
   note?: string;
   status?: "In progress" | "Completed";
 }
@@ -150,18 +151,21 @@ export const education: Education[] = [
   {
     institution: "Bentley University",
     credential: "MBA and MS in Human Factors in Information Design",
+    period: "Jan 2025 – Dec 2026 (expected)",
     status: "In progress",
     note: "Merit Scholar",
   },
   {
     institution: "Northeastern University",
-    credential: "Master's in Computer Science, Khoury College of Computer Sciences",
+    credential: "MS in Computer Science, Khoury College of Computer Sciences",
+    period: "Sep 2019 – Aug 2022",
     note: "Focus on data science, machine learning, and human-centered AI. Ruth Marie & Align Scholarships.",
     status: "Completed",
   },
   {
     institution: "University of Massachusetts Lowell",
-    credential: "Undergraduate degree, Cum Laude",
+    credential: "BA in Political Science, Minor in French, Cum Laude",
+    period: "Sep 2015 – Feb 2019",
     note: "Dean's List, multiple semesters. Pi Sigma Alpha and Pi Delta Phi honor societies.",
     status: "Completed",
   },
@@ -199,7 +203,7 @@ export const practiceAreas: PracticeArea[] = [
     evidence: [
       { projectId: "healthcare-ai", note: "5 moderated sessions on comprehension and calibrated trust in healthcare AI" },
       { projectId: "easepatch", note: "Usability testing with 10 participants on comfort, feedback clarity and confidence" },
-      { projectId: "zero-waste", note: "Two-variant A/B study measuring behavior over five days, not just preference" },
+      { projectId: "genai-healthcare-trust-cues", note: "Mixed-methods survey of 15 adults on which cues make AI health advice trustworthy" },
     ],
   },
   {
@@ -240,7 +244,7 @@ export const practiceAreas: PracticeArea[] = [
     evidence: [
       { projectId: "welchs-ai", note: "Phased generative-AI adoption plan from 12 interviews across 3 departments" },
       { projectId: "hydratrim", note: "Positioning against premium competitors at a $70–$100 target price" },
-      { projectId: "easepatch", note: "Twelve-month roadmap and prototype-to-pilot budget" },
+      { projectId: "badavas-experiential-learning", note: "Service recommendation and prototype from interviews with 8 professors" },
     ],
   },
 ];

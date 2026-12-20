@@ -88,7 +88,7 @@ export default function AboutPage() {
           <ol className={styles.education}>
             {education.map((e) => (
               <li key={e.institution}>
-                <p className={`mono ${styles.eduStatus}`}>{e.status}</p>
+                <p className={`mono ${styles.eduStatus}`}>{e.period}</p>
                 <h3 className={styles.eduName}>{e.institution}</h3>
                 <p>{e.credential}</p>
                 {e.note && <p className={styles.eduNote}>{e.note}</p>}

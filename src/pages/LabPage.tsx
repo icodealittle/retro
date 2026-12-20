@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { getLabProjects, getResourceLinks } from "../lib/projects";
-import { kindLabels } from "../data/projectMeta";
+import { getLabProjects } from "../lib/projects";
+import { kindLabels } from "../data/projectData";
 import { SectionHeading } from "../components/ui/SectionHeading";
 import { Icon } from "../components/ui/Icon";
 import styles from "./LabPage.module.css";
@@ -59,7 +59,7 @@ export default function LabPage() {
 
         <ol className={styles.listing}>
           {items.map((p) => {
-            const doc = getResourceLinks(p)[0];
+            const doc = p.resources.find((r) => r.type === "paper" || r.type === "code") ?? p.resources[0];
             return (
               <li key={p.id} className={styles.entry}>
                 <span className={`mono ${styles.file}`}>{p.id.toUpperCase().replace(/-/g, "_")}</span>
@@ -67,23 +67,23 @@ export default function LabPage() {
                   <h3 className={styles.entryTitle}>
                     <Link to={`/project/${p.id}`}>{p.name}</Link>
                   </h3>
-                  <p className={styles.entryBrief}>{p.brief}</p>
+                  <p className={styles.entryBrief}>{p.description}</p>
                 </div>
                 <dl className={`mono ${styles.entryMeta}`}>
                   <div>
                     <dt>Type</dt>
-                    <dd>{p.meta.kind ? kindLabels[p.meta.kind] : p.meta.context}</dd>
+                    <dd>{kindLabels[p.kind]}</dd>
                   </div>
                   <div>
                     <dt>Date</dt>
-                    <dd>{p.year}</dd>
+                    <dd>{p.timeline}</dd>
                   </div>
                   {doc && (
                     <div>
                       <dt>File</dt>
                       <dd>
                         <a href={doc.href} target="_blank" rel="noopener noreferrer">
-                          {doc.kind === "code" ? "Source" : "Paper"}
+                          {doc.type === "code" ? "Source" : doc.type === "paper" ? "Paper" : "Document"}
                           <Icon name="arrow-up-right" size={14} />
                           <span className="visually-hidden"> for {p.name} (opens in a new tab)</span>
                         </a>
