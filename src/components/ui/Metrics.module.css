@@ -1,0 +1,114 @@
+/* ---- Stat list ---------------------------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.statLabel {
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.statValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-heading);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.md .statValue {
+  font-size: var(--fs-h3);
+}
+
+.lg .statValue {
+  font-size: var(--fs-stat);
+}
+
+/* Descriptive values ("Voice-first") read as labels, not numbers. */
+.stats .statText {
+  font-size: var(--fs-h4);
+  line-height: 1.3;
+  padding-top: 0.35em;
+}
+
+/* ---- Rating bars -------------------------------------------------- */
+.chart {
+  margin: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.caption {
+  text-align: left;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  padding-bottom: var(--space-2);
+}
+
+.row {
+  border-top: 1px solid var(--color-border);
+}
+
+.rowLabel {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-align: left;
+  vertical-align: middle;
+  width: 40%;
+}
+
+.rowValue {
+  padding: var(--space-1) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+}
+
+.track {
+  flex: 1;
+  height: 10px;
+  background: var(--color-data-track);
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--color-data);
+  border-radius: 0 4px 4px 0;
+}
+
+.value {
+  min-width: 4.5ch;
+  text-align: right;
+  font-size: var(--fs-small);
+  color: var(--color-text);
+}
+
+@media (forced-colors: active) {
+  .bar {
+    background: CanvasText;
+  }
+  .track {
+    border: 1px solid CanvasText;
+  }
+}
