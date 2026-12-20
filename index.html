@@ -3,16 +3,50 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/src/styles/responsive-utilities.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex Chea · Research, Design & Engineering</title>
+  <meta name="description"
+    content="Alex Chea is a multidisciplinary researcher, designer, and engineer working at the intersection of human-centered AI, product innovation, and complex systems." />
+  <meta name="author" content="Alex Chea" />
+  <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101916" media="(prefers-color-scheme: dark)" />
 
-  <title>AlexOS 95 - Portfolio</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alex Chea" />
+  <meta property="og:title" content="Alex Chea · Research, Design & Engineering" />
+  <meta property="og:description"
+    content="Human-centered thinking. Technical execution. Meaningful impact. Case studies in human-centered AI, healthcare, and product design." />
+  <meta property="og:image" content="https://alexchea.uno/assets/images/profile.jpg" />
+  <meta name="twitter:card" content="summary" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Apply the saved or system colour scheme before first paint to avoid a flash. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ac-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) { /* storage unavailable: CSS falls back to light */ }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
 </head>
 
 <body>
   <div id="root"></div>
+  <noscript>
+    <p style="padding:2rem;font-family:sans-serif">This portfolio needs JavaScript. You can still read the
+      <a href="/pdfs/Alex_chea_resume.pdf">resume (PDF)</a> or the
+      <a href="/pdfs/Alex_Chea_Portfolio.pdf">portfolio deck (PDF)</a>.</p>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

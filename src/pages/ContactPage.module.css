@@ -1,0 +1,109 @@
+.page {
+  padding-top: clamp(3rem, 2rem + 4vw, 6rem);
+}
+
+.grid {
+  row-gap: var(--space-8);
+}
+
+.primary,
+.side {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 64rem) {
+  .primary {
+    grid-column: 4 / 9;
+  }
+  .side {
+    grid-column: 10 / -1;
+  }
+}
+
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 0.9rem + 2.2vw, 2.5rem);
+  font-weight: 500;
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-warm);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.email svg {
+  flex: none;
+}
+
+.links {
+  margin-top: var(--space-5);
+}
+
+.side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.label {
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  padding-bottom: var(--space-1);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-text);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.roles,
+.docs {
+  list-style: none;
+}
+
+.roles li {
+  padding: 4px 0;
+  font-size: var(--fs-small);
+}
+
+.docs a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 3rem;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.docs a:hover {
+  color: var(--color-brand);
+}
+
+.docs .mono {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}

@@ -1,1513 +1,1023 @@
-export interface Subsection {
-  heading: string;
-  points: string[];
-}
+/* =============================================================
+   Project data: the single source of truth for every project.
+
+   Home, Work, Lab and each case-study page read from this file.
+   To add a project, add one object to `projectsData`; nothing else
+   needs to change. Featured projects on the home page are chosen
+   automatically (see lib/projects.ts → getFeaturedProjects):
+   the most recent "case-study" scale projects by `completed` date,
+   with `featured: true` to pin and `featured: false` to exclude.
+
+   Sources: the previous projectData.ts, the PDFs in public/pdfs,
+   the portfolio deck and the resume. Nothing here is invented;
+   where a source is silent (e.g. team size), the field is omitted.
+   ============================================================= */
+
+/* ---------- Taxonomy ---------------------------------------- */
+
+export type Discipline =
+  | "human-centered-ai"
+  | "ux-research"
+  | "human-factors"
+  | "product-strategy"
+  | "engineering-systems"
+  | "data-analytics";
+
+export const disciplines: { id: Discipline; label: string; short: string }[] = [
+  { id: "human-centered-ai", label: "Human-Centered AI", short: "HCAI" },
+  { id: "ux-research", label: "UX Research", short: "UXR" },
+  { id: "human-factors", label: "Human Factors", short: "HF" },
+  { id: "product-strategy", label: "Product Design & Strategy", short: "PDS" },
+  { id: "engineering-systems", label: "Engineering & Systems", short: "ENG" },
+  { id: "data-analytics", label: "Data & Analytics", short: "DATA" },
+];
+
+export type ProjectKind =
+  | "client"
+  | "competition"
+  | "course-project"
+  | "research-study"
+  | "paper"
+  | "personal";
+
+export const kindLabels: Record<ProjectKind, string> = {
+  client: "Client engagement",
+  competition: "Industry challenge",
+  "course-project": "Graduate design project",
+  "research-study": "Research study",
+  paper: "Research paper",
+  personal: "Independent build",
+};
+
+/* ---------- Content shapes ---------------------------------- */
 
 export interface Metric {
   label: string;
   value: string;
 }
 
-export interface Section {
-  title: string;
-  quote?: string;
-  content: string[];
-  subsections?: Subsection[];
-  metrics?: Metric[];
+export interface ResourceLink {
+  label: string;
+  href: string;
+  type: "report" | "presentation" | "case-study" | "paper" | "prototype" | "code" | "figma" | "document";
+}
+
+export interface ProjectImage {
+  /** Base path without size suffix; -800.webp and -1600.webp must exist. */
+  webpBase: string;
+  /** JPEG/PNG fallback for browsers without WebP. */
+  fallback: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+}
+
+export interface ContentSection {
+  paragraphs: string[];
+  bullets?: string[];
+  /** Ratings like "4.7/5" are drawn as a true-zero bar chart. */
+  ratings?: Metric[];
+  ratingsCaption?: string;
 }
 
 export interface ProjectDetail {
+  /** URL slug: /project/:id. Never change an existing id. */
   id: string;
   title: string;
-  year: string;
+  /** Organization, client or programme. */
+  organization?: string;
   role: string;
-  icon: string;
-  brief: string;
+  /** e.g. "Team of 3". Omitted when the source doesn't say. */
+  team?: string;
+  collaboration?: "team" | "individual";
+  /** Alex's own contribution, kept separate from team results. */
+  contribution?: string;
+  /** Human-readable timeline. */
+  timeline: string;
+  /** Completion as YYYY-MM, used for ordering. */
+  completed: string;
+  kind: ProjectKind;
+  /** "case-study" (200–350 words) or "brief" (100–200 words). */
+  scale: "case-study" | "brief";
+  disciplines: Discipline[];
+  /** true pins to the home page; false keeps it off. Omit for automatic. */
+  featured?: boolean;
+  /** Also listed in the Lab. */
+  lab?: boolean;
+
+  /** 25–40 words, for previews. */
+  description: string;
+  /** 40–60 words: problem, objective, contribution, outcome. */
+  summary: string;
+  /** 3–5 evidence-driven points. */
+  highlights: string[];
+  /** Headline numbers. The first one or two appear on previews. */
+  metrics: Metric[];
+
+  challenge: ContentSection;
+  approach: ContentSection;
+  insights: ContentSection;
+  outcomes: ContentSection;
+
   tags: string[];
-  techStack?: string[];
+  tools?: string[];
+  resources: ResourceLink[];
+  /** Shown instead of resources when materials are confidential. */
+  restrictedNote?: string;
 
-  overview: Section;
-  process: Section;
-  outcome: Section;
-
-  pdfLink?: string;
-  prototypeLink?: string;
-
-  insights?: Section;
-  designPhilosophy?: Section;
-  buildAnimations?: Section;
-  researchTesting?: Section;
-  designOutcome?: Section;
-
-  research?: Section;
-  analysis?: Section;
-  recommendations?: Section;
-  design?: Section;
-  prototype?: Section;
+  cover?: ProjectImage;
+  gallery?: ProjectImage[];
+  galleryTitle?: string;
 }
+
+/* ---------- Image helpers ----------------------------------- */
+
+const optimized = (
+  name: string,
+  fallback: string,
+  alt: string,
+  caption: string,
+  width = 1600,
+  height = 900,
+): ProjectImage => ({
+  webpBase: `/assets/images/optimized/${name}`,
+  fallback,
+  alt,
+  caption,
+  width,
+  height,
+});
+
+const easepatchGallery: ProjectImage[] = [
+  optimized(
+    "easepatch-anatomy",
+    "/assets/images/18.png",
+    "Annotated line drawing of the EasePatch device: an oval on-body pump with an LED signal, a silicone adhesive layer, and a woven-mesh belt with a magnetic micro-clasp.",
+    "Device anatomy mock-up",
+  ),
+  optimized(
+    "easepatch-lowfi",
+    "/assets/images/Sanofi Low-fedileity Mock up.png",
+    "Three hand-drawn low-fidelity sketches: a belt with a drug cartridge on a body outline, a pre-filled medicine pouch, and an early annotated patch layout.",
+    "Low-fidelity device sketches",
+  ),
+  optimized(
+    "easepatch-userflow",
+    "/assets/images/userflow.png",
+    "User flow diagram: receive the device, attach it, drug delivery with LED states, notify, then dispose and replace, with an optional belt branch.",
+    "User flow and LED status states",
+  ),
+  optimized(
+    "easepatch-persona-maya",
+    "/assets/images/7.png",
+    "Persona slide for Maya, 48, a high school teacher and hiker starting self-administered subcutaneous injections.",
+    "Patient persona: Maya",
+  ),
+  optimized(
+    "easepatch-persona-alex",
+    "/assets/images/8.png",
+    "Persona slide for a 31-year-old marketing manager and marathon runner managing type 1 diabetes.",
+    "Patient persona: marathon runner with type 1 diabetes",
+  ),
+  optimized(
+    "easepatch-persona-chloe",
+    "/assets/images/9.png",
+    "Persona slide for Chloe, 29, an architect managing gestational diabetes at 28 weeks pregnant.",
+    "Patient persona: Chloe",
+  ),
+  optimized(
+    "easepatch-roadmap",
+    "/assets/images/Sanofi Roadmap.png",
+    "Twelve-month roadmap in four phases: concept prototyping, user testing and refinement, integrated device testing, and final prototype with pre-regulatory prep.",
+    "Roadmap and resource allocation",
+  ),
+  optimized(
+    "easepatch-budget",
+    "/assets/images/Sanofi Financial .png",
+    "Projected prototype-to-pilot budget by phase, totalling an estimated $255k to $450k over six to twelve months.",
+    "Projected budget, prototype to pilot",
+  ),
+];
+
+const trustCuesGallery: ProjectImage[] = [
+  optimized(
+    "trust-cues-preferred-cue",
+    "/assets/images/projects/trust-cues-preferred-cue.jpg",
+    "Bar chart of the one trust cue participants would keep: explanation of reasoning 6, clinician review 5, and one each for certainty, accountability, data handling and none.",
+    "The one cue participants would keep (N = 15)",
+  ),
+  optimized(
+    "trust-cues-ai-advice",
+    "/assets/images/projects/trust-cues-ai-advice.jpg",
+    "Slide showing the standardized AI reply to a two-day itchy rash question, with 13 of 15 participants choosing home care afterwards.",
+    "The AI's advice and the second action choice",
+  ),
+  optimized(
+    "trust-cues-rating-grid",
+    "/assets/images/projects/trust-cues-rating-grid.jpg",
+    "Stacked bars of how each of the five trust cues was rated from 1 (matters most) to 4 (matters least).",
+    "How each cue was rated",
+  ),
+  optimized(
+    "trust-cues-doctor-vs-ai",
+    "/assets/images/projects/trust-cues-doctor-vs-ai.jpg",
+    "Stacked bar: if a doctor and an AI tool disagreed, 8 would definitely follow the doctor, 4 probably the doctor, 3 said it depends, and none chose the AI.",
+    "If a doctor and an AI tool disagreed",
+  ),
+];
+
+const badavasGallery: ProjectImage[] = [
+  optimized(
+    "badavas-client-database",
+    "/assets/images/projects/badavas-client-database.jpg",
+    "Prototype screens of the Centralized Client Database: a searchable sponsor directory with filters and verified profiles, and a nominate-a-sponsor intake form.",
+    "Centralized Client Database prototype",
+    1600,
+    800,
+  ),
+  optimized(
+    "badavas-faculty-journey",
+    "/assets/images/projects/badavas-faculty-journey.jpg",
+    "Faculty journey from Source to Review, with the heaviest friction at sourcing and vetting clients and at managing communication.",
+    "Current faculty journey and friction points",
+    1600,
+    800,
+  ),
+  optimized(
+    "badavas-what-we-heard",
+    "/assets/images/projects/badavas-what-we-heard.jpg",
+    "Three findings, each reported by 8 of 8 professors: sourcing clients, course-appropriate fit, and planning and expectations, with supporting quotes.",
+    "What we heard from professors",
+    1600,
+    800,
+  ),
+  optimized(
+    "badavas-opportunities",
+    "/assets/images/projects/badavas-opportunities.jpg",
+    "Cost and difficulty matrix of support concepts, with the Centralized Client Database as the primary recommendation and onboarding, check-ins, three-way feedback and Falcon Forum as complements.",
+    "Evaluating opportunities for institutional support",
+    1600,
+    800,
+  ),
+];
+
+/* ---------- Projects ---------------------------------------- */
 
 export const projectsData: ProjectDetail[] = [
   /* =========================================================
-     HEALTHCARE AI
+     TRUST CUES IN GENERATIVE AI FOR HEALTHCARE (new)
   ========================================================= */
+  {
+    id: "genai-healthcare-trust-cues",
+    title: "Trust Cues in Generative AI for Healthcare",
+    organization: "Bentley University · HF795 research study",
+    role: "Project Leader & Researcher",
+    team: "Team of 3",
+    collaboration: "team",
+    timeline: "Fall 2026",
+    completed: "2026-12",
+    kind: "research-study",
+    scale: "case-study",
+    disciplines: ["human-centered-ai", "ux-research", "human-factors", "data-analytics"],
 
+    description:
+      "A mixed-methods survey asking which interface cues make people more willing to follow health advice from generative AI. Fifteen adults weighed five cues, from explained reasoning to clinician oversight.",
+    summary:
+      "Generative AI can answer health questions, but people need reasons to act on its advice. Our three-person team surveyed 15 adults with a self-care scenario to learn which of five interface cues most increases willingness to follow an AI recommendation. Explanation of reasoning and clinician review led, and no participant chose AI over their doctor.",
+    highlights: [
+      "11 of 15 participants (73%) chose explanation of reasoning or clinician review as the one cue they would keep.",
+      "14 of 15 agreed with the AI's advice, yet 0 of 15 would follow an AI over their doctor if the two disagreed.",
+      "Three participants said an AI's stated confidence means little because it can sound sure while being wrong.",
+      "Communication of certainty ranked lowest of the five cues (median 3, where 1 means it matters most).",
+    ],
+    metrics: [
+      { label: "Kept reasoning or clinician review", value: "11 of 15" },
+      { label: "Would follow AI over their doctor", value: "0 of 15" },
+      { label: "Participants", value: "15" },
+    ],
+
+    challenge: {
+      paragraphs: [
+        "Healthcare has been slow to adopt large language models because users doubt the output and can't see how answers are reached. A wrong recommendation can harm a patient, so trust decides whether people rely on these tools. We asked which cues users put first, and how reasoning differs with baseline trust in AI.",
+      ],
+    },
+    approach: {
+      paragraphs: [
+        "An exploratory mixed-methods survey ran in Google Forms from October 28 to November 11, 2026. Participants read an itchy-rash self-care scenario, chose an action, read a standardized AI recommendation, chose again, then rated five cues and explained their choices.",
+      ],
+      bullets: [
+        "Five cues: explanation of reasoning, communication of certainty, clinician oversight, accountability, data handling",
+        "Descriptive statistics in JASP, plus a Wilcoxon signed-rank test on before/after choices",
+        "Inductive thematic analysis of open-ended answers",
+      ],
+    },
+    insights: {
+      paragraphs: [
+        "Participants used generative AI as a source of information and kept the physician as the authority. For a more serious decision, eight said they would lean more on a professional.",
+      ],
+      bullets: [
+        "Show how a recommendation was reached, not just how confident the model is",
+        "Make clinician oversight visible in the interface",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "A research report and poster with two design recommendations for healthcare AI teams.",
+        "Limitations: a convenience sample of 15, one low-stakes scenario and stated rather than observed behavior. Most participants already chose home care before the AI suggested it, so agreement may reflect the content rather than trust in the AI.",
+      ],
+    },
+
+    tags: ["Healthcare AI", "Trust", "Survey Research", "Mixed Methods", "Thematic Analysis"],
+    tools: ["Google Forms", "JASP"],
+    resources: [
+      { label: "View Research Report", href: "/pdfs/GenAI_Healthcare_Trust_Cues_Report.pdf", type: "report" },
+      { label: "View Project Presentation", href: "/pdfs/GenAI_Healthcare_Trust_Cues_Presentation.pdf", type: "presentation" },
+    ],
+    cover: trustCuesGallery[0],
+    gallery: trustCuesGallery,
+    galleryTitle: "Results from the poster",
+  },
+
+  /* =========================================================
+     BADAVAS CENTER: SCALING EXPERIENTIAL LEARNING (new)
+  ========================================================= */
+  {
+    id: "badavas-experiential-learning",
+    title: "Scaling Experiential Learning at Bentley",
+    organization: "Badavas Center for Innovation, Bentley University · HF775 Design Innovation",
+    role: "UX Researcher & Strategist",
+    team: "Team of 4",
+    collaboration: "team",
+    timeline: "Fall 2026",
+    completed: "2026-12",
+    kind: "course-project",
+    scale: "case-study",
+    disciplines: ["ux-research", "product-strategy", "human-factors"],
+
+    description:
+      "Interviews with eight graduate professors showed how much client-project coordination they carry alone. We proposed a centralized client database, with a working prototype, that shares the load without taking away faculty control.",
+    summary:
+      "Bentley professors who run client projects source, vet and manage clients largely on their own, so workloads and student experiences vary. Our four-person team interviewed eight faculty, mapped their journey and audited three peer schools. We recommended a centralized client database, prototyped it, and showed how the Badavas Center could take on sourcing while professors keep ownership.",
+    highlights: [
+      "8 of 8 professors described friction in sourcing clients, finding course-appropriate fit, and setting expectations.",
+      "Three faculty archetypes emerged: established network, limited network, and those who prioritize flexibility and control.",
+      "7 of 8 said ownership after matching matters, so the design supports faculty rather than centralizing control.",
+      "A live prototype covers finding a client, nominating one, Badavas review and a Falcon Forum Q&A space.",
+    ],
+    metrics: [
+      { label: "Professors interviewed", value: "8" },
+      { label: "Said ownership after matching matters", value: "7 of 8" },
+      { label: "Peer schools audited", value: "3" },
+    ],
+
+    challenge: {
+      paragraphs: [
+        "Experiential learning is valued but runs informally. Each professor handles client coordination differently, from finding clients to reviewing outcomes, creating uneven workloads for faculty and uneven experiences for clients and students.",
+        "How might we reduce the barriers professors face in client-based experiential learning while preserving their flexibility and autonomy?",
+      ],
+    },
+    approach: {
+      paragraphs: [
+        "We interviewed eight professors across six academic backgrounds, seven of whom teach graduate courses, and synthesized the interviews through thematic coding and journey mapping.",
+      ],
+      bullets: [
+        "Faculty journey mapped across Source, Vet, Plan, Align, Manage and Review",
+        "Competitive audit of Northeastern, Clark and Bryant",
+        "Concepts scored on relative cost and implementation difficulty",
+      ],
+    },
+    insights: {
+      paragraphs: [
+        "The heaviest friction sits at the start. Personal networks limit access, the right client must bring a problem that fits the course, and partnerships need clear limits before work begins.",
+      ],
+      bullets: [
+        "Primary recommendation: a centralized client database with search, verified profiles, shared intake and Badavas verification",
+        "Complements: client onboarding, a project menu, three-way feedback, and Falcon Forum, where students ask, professors approve and sponsors reply",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "We delivered a recommendation, a future-state journey that moves sourcing and vetting to the Badavas Center when faculty opt in, and a clickable prototype.",
+        "Next steps the team identified: test the concept with faculty, widen the interview pool, and validate implementation feasibility at Bentley.",
+      ],
+    },
+
+    tags: ["Service Design", "Stakeholder Interviews", "Journey Mapping", "Competitive Audit", "Prototyping"],
+    tools: ["Figma", "Miro"],
+    resources: [
+      { label: "View Project Presentation", href: "/pdfs/Badavas_Experiential_Learning_Presentation.pdf", type: "presentation" },
+      { label: "Open Live Prototype", href: "https://sponsor-proto-2.vercel.app/", type: "prototype" },
+    ],
+    cover: badavasGallery[0],
+    gallery: badavasGallery,
+    galleryTitle: "Research synthesis and prototype",
+  },
+
+  /* =========================================================
+     HEALTHCARE AI: COMPREHENSION & TRUST
+  ========================================================= */
   {
     id: "healthcare-ai",
     title: "Healthcare AI: Comprehension & Trust Study",
-    year: "Jan 2026 – May 2026",
+    organization: "Confidential healthcare client",
     role: "Co-Project Lead & UX Researcher",
-    icon: "bi-heart-pulse",
+    collaboration: "team",
+    contribution:
+      "I co-led the study: structuring the research, moderating sessions, analyzing behavioral and qualitative evidence, mapping the experience, and turning findings into recommendations.",
+    timeline: "Jan 2026 – May 2026",
+    completed: "2026-05",
+    kind: "client",
+    scale: "case-study",
+    disciplines: ["human-centered-ai", "ux-research", "human-factors"],
 
-    brief:
-      "Human-centered AI research examining how an AI-enabled healthcare experience influenced comprehension, trust, and users' willingness to rely on digitally generated health information.",
-
-    tags: [
-      "Healthcare UX",
-      "Human-Centered AI",
-      "Usability Testing",
-      "User Research",
-      "Research Synthesis",
+    description:
+      "Moderated usability research on how patients interpret AI-generated summaries of their medical notes, and which interface signals build or erode trust in a clinical AI tool.",
+    summary:
+      "Patients often leave appointments confused by complex medical notes. For a confidential healthcare client, I co-led an evaluation of an AI tool that simplifies them. Across five moderated sessions, diagnosis understanding improved by 4.4 points and four of five participants rated post-use trust 7 out of 7. Findings shaped recommendations to integrate the tool into the client's patient portal.",
+    highlights: [
+      "Diagnosis understanding rose 4.4 points from pre- to post-use; 4 of 5 participants rated trust 7/7 afterwards.",
+      "No login, automatic PHI/PII redaction, regulatory registration and clear AI disclaimers acted as table-stakes trust signals.",
+      "Precision framing backfired: “87% medically accurate” was read as “1 in 10 could be wrong.”",
+      "The question generator was the most frustrating feature (avg 3.25/7), and adding an appointment to a calendar was the hardest task.",
+    ],
+    metrics: [
+      { label: "Diagnosis understanding", value: "+4.4 pts" },
+      { label: "Rated post-use trust 7/7", value: "4 of 5" },
+      { label: "Moderated sessions", value: "5" },
     ],
 
-    overview: {
-      title: "Project Overview",
-      quote:
-        "Trust in healthcare AI depends on more than whether the technology works. Users also need to understand what it is telling them and why.",
-
-      content: [
-        "This project examined how people interpret and respond to an AI-enabled healthcare experience. Rather than evaluating AI only from a technical perspective, the study focused on the human factors surrounding comprehension, trust, confidence, and willingness to use AI-supported health information.",
-        "The central design problem was that healthcare AI can provide useful information while still creating uncertainty for users. A system may generate a technically plausible recommendation, but users still need enough context to understand the output, judge its credibility, and decide what action to take next.",
-        "Our research therefore examined how interface design and information presentation could help users make sense of AI-generated health information without encouraging blind reliance on automation.",
-        "As Co-Project Lead, I helped structure the research, facilitate moderated sessions, analyze qualitative and behavioral evidence, and translate findings into recommendations for a clearer and more trustworthy healthcare experience.",
+    challenge: {
+      paragraphs: [
+        "AI can simplify health information, but simplification does not guarantee understanding. For this client, patient trust directly determines whether AI-enabled tools get adopted, so the study had to examine comprehension and trust together.",
       ],
-
-      subsections: [
-        {
-          heading: "Research Goals",
-          points: [
-            "Understand how users interpret AI-generated healthcare information",
-            "Identify moments where uncertainty or misunderstanding affects trust",
-            "Evaluate whether the experience improves users' understanding of the presented health information",
-            "Examine how interface communication influences confidence in AI-supported recommendations",
-            "Translate behavioral and qualitative findings into product and design recommendations",
-          ],
-        },
+    },
+    approach: {
+      paragraphs: [
+        "Five remote moderated sessions using a think-aloud protocol, with comprehension rated before and after use.",
+      ],
+      bullets: [
+        "Pre/post comprehension and trust ratings on Likert scales",
+        "Task performance across summary, question and calendar workflows",
+        "Synthesis of behavioral friction patterns into experience recommendations",
+      ],
+    },
+    insights: {
+      paragraphs: [
+        "Trust tracked comprehension, but it needed to be calibrated rather than maximized. Input limits, a “Try for Free” label and inconsistent privacy language eroded confidence even when summaries were good.",
+      ],
+      bullets: [
+        "Bring note summaries into the patient portal, where clinical trust already exists",
+        "Import notes automatically instead of pasting them in",
+        "Replace the static question list with a context-aware assistant",
+        "Pre-fill appointment details for one-click calendar saves",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "The study gave the client a portal-integration direction and a prioritized set of interaction fixes. With five participants, results are directional rather than generalizable.",
       ],
     },
 
-    research: {
-      title: "Research & Evaluation",
-
-      content: [
-        "The study used moderated research sessions to observe how participants interacted with the healthcare AI experience and how their understanding changed throughout the task.",
-        "Rather than relying only on satisfaction ratings, the research examined both what participants said and how they reasoned through the information presented to them.",
-        "Moderation also allowed us to probe moments of confusion, hesitation, confidence, and mistrust that would have been difficult to understand from quantitative measures alone.",
-      ],
-
-      subsections: [
-        {
-          heading: "Research Activities",
-          points: [
-            "Conducted 5 moderated research sessions",
-            "Observed participant interaction with the healthcare AI experience",
-            "Evaluated comprehension before and after interaction",
-            "Collected qualitative feedback around trust and perceived usefulness",
-            "Examined where participants questioned, accepted, or misunderstood AI-generated information",
-            "Synthesized behavioral observations with participant explanations",
-          ],
-        },
-        {
-          heading: "Questions We Explored",
-          points: [
-            "Does the experience help users better understand the health information presented?",
-            "What makes an AI-generated explanation feel credible or questionable?",
-            "Where do users need additional context or clarification?",
-            "How much trust do users place in the system after interacting with it?",
-            "What information should remain clearly distinguishable from professional medical guidance?",
-          ],
-        },
-      ],
-    },
-
-    analysis: {
-      title: "Analysis & Insights",
-
-      content: [
-        "The sessions showed that trust was closely connected to comprehension. Participants were more comfortable engaging with the AI experience when they could understand how information related to their situation rather than simply receiving a recommendation without context.",
-        "The research also reinforced that high trust is not automatically a positive outcome. In healthcare, an interface should support informed judgment rather than encourage users to treat AI output as unquestionable.",
-        "These findings shifted the design conversation from simply making AI responses appear more authoritative toward helping users understand the system's role, limitations, and reasoning.",
-      ],
-
-      subsections: [
-        {
-          heading: "Key Insights",
-          points: [
-            "Comprehension and trust were strongly connected",
-            "Users needed understandable explanations rather than technical detail alone",
-            "Clear communication reduced uncertainty during interpretation",
-            "Trust should be calibrated rather than maximized",
-            "Healthcare AI should support decision-making without replacing appropriate professional judgment",
-          ],
-        },
-      ],
-
-      metrics: [
-        {
-          label: "Moderated Sessions",
-          value: "5",
-        },
-        {
-          label: "Understanding Improvement",
-          value: "+4.4 points",
-        },
-        {
-          label: "Maximum Post-Use Trust",
-          value: "80%",
-        },
-        {
-          label: "Research Focus",
-          value: "Comprehension & Trust",
-        },
-      ],
-    },
-
-    recommendations: {
-      title: "Design Recommendations",
-
-      content: [
-        "Research findings were translated into recommendations focused on helping users understand not only the AI-generated information itself, but also how they should interpret and act on that information.",
-        "The recommendations emphasized transparency, hierarchy, and calibrated trust rather than presenting AI as an unquestionable authority.",
-      ],
-
-      subsections: [
-        {
-          heading: "Experience Recommendations",
-          points: [
-            "Explain recommendations in plain language before introducing technical detail",
-            "Separate AI-generated interpretation from verified clinical information",
-            "Make uncertainty and system limitations visible when relevant",
-            "Use information hierarchy to distinguish primary recommendations from supporting evidence",
-            "Provide clear next-step guidance when professional consultation may be appropriate",
-            "Avoid interface patterns that imply certainty where uncertainty remains",
-          ],
-        },
-      ],
-    },
-
-    process: {
-      title: "",
-      content: [],
-    },
-
-    outcome: {
-      title: "Outcome & Reflection",
-
-      content: [
-        "The project demonstrated that healthcare AI experiences should be evaluated as communication systems as much as technical systems. The usefulness of an AI recommendation depends heavily on whether users can understand it, evaluate it, and place an appropriate level of trust in it.",
-        "For me, the project strengthened the connection between Human Factors and AI product design. It reinforced that successful AI products require more than accurate outputs. They also require thoughtful communication, transparent interaction patterns, and careful consideration of how people make decisions under uncertainty.",
-      ],
-    },
+    tags: ["Healthcare UX", "Human-Centered AI", "Usability Testing", "Think-Aloud", "Research Synthesis"],
+    resources: [
+      { label: "View Case Study (Portfolio Deck)", href: "/pdfs/Alex_Chea_Portfolio.pdf", type: "case-study" },
+    ],
   },
 
   /* =========================================================
      WELCH'S AI ADOPTION
   ========================================================= */
-
   {
     id: "welchs-ai",
     title: "Welch's AI Adoption Insights",
-    year: "Sep 2025 – Dec 2025",
+    organization: "Welch's · Bentley University graduate consulting",
     role: "Graduate Consultant",
-    icon: "bi-cpu",
+    collaboration: "team",
+    contribution:
+      "My focus was stakeholder research, qualitative synthesis and adoption analysis. I also designed the executive presentation materials for the phased rollout.",
+    timeline: "Sep 2025 – Dec 2025",
+    completed: "2025-12",
+    kind: "client",
+    scale: "case-study",
+    disciplines: ["human-centered-ai", "ux-research", "product-strategy", "data-analytics"],
 
-    brief:
-      "Organizational research examining barriers to generative AI adoption and translating employee feedback into recommendations for scalable AI adoption.",
-
-    tags: [
-      "AI Strategy",
-      "Mixed-Methods Research",
-      "Stakeholder Interviews",
-      "Workflow Analysis",
-      "Organizational Change",
+    description:
+      "Mixed-methods research into why generative AI adoption varied so widely across Welch's teams, turned into a three-phase rollout plan designed to support more than 200 employees.",
+    summary:
+      "Welch's employees had access to generative AI, but adoption varied widely between teams. Our graduate consulting team interviewed 12 stakeholders across three departments to find out why. Hesitation came from unclear use cases, training gaps and uncertainty about output quality rather than lack of interest, so we proposed a phased rollout for more than 200 employees.",
+    highlights: [
+      "Interviewed 12 stakeholders across 3 departments and triangulated with available usage analytics.",
+      "Barriers were practical: no structured training, unclear productivity return, and low confidence evaluating AI output.",
+      "AI readiness differed by department, so a single organization-wide rollout would have missed real workflow differences.",
+      "Recommended three phases: build AI literacy, run measurable workflow pilots, then scale what works.",
+    ],
+    metrics: [
+      { label: "Stakeholder interviews", value: "12" },
+      { label: "Departments", value: "3" },
+      { label: "Employees in scope", value: "200+" },
     ],
 
-    pdfLink: "/pdfs/Generative_AI_Adoption_Welchs.pdf",
-
-    overview: {
-      title: "Project Overview",
-      quote:
-        "Successful AI adoption is not only a technology problem. It is also a workflow, training, trust, and organizational change problem.",
-
-      content: [
-        "Welch's was exploring how generative AI could create value across different parts of the organization. The challenge was not simply determining whether employees had access to AI tools, but understanding why adoption differed between teams and what conditions would make adoption sustainable.",
-        "Our graduate consulting team investigated the human and organizational factors influencing generative AI use. The project examined employee behaviors, workflow needs, training gaps, perceived value, and concerns surrounding responsible use.",
-        "Instead of recommending organization-wide AI deployment without evidence, we focused on identifying where AI could realistically support existing work and what employees would need before those tools could become part of everyday workflows.",
-        "My role centered on stakeholder research, qualitative synthesis, adoption analysis, and translating findings into recommendations that could support more than 200 employees.",
+    challenge: {
+      paragraphs: [
+        "The question wasn't whether employees had AI tools, but why use differed between teams and what would make adoption sustainable. We reframed it from “how do we get everyone to use AI?” to “what support lets specific teams use it well?”",
       ],
-
-      subsections: [
-        {
-          heading: "Project Objectives",
-          points: [
-            "Understand how employees were currently using or avoiding generative AI",
-            "Identify workflow conditions that encouraged or discouraged adoption",
-            "Understand differences in adoption across departments",
-            "Determine where training, governance, or organizational support was missing",
-            "Develop recommendations for phased and responsible AI adoption",
-          ],
-        },
+    },
+    approach: {
+      paragraphs: ["A mixed-methods study combining interviews with available usage data."],
+      bullets: [
+        "Semi-structured interviews, thematic coding and affinity mapping",
+        "Cross-department comparison of workflows and readiness",
+        "Topics included current use, perceived value, training needs and responsible-use concerns",
+      ],
+    },
+    insights: {
+      paragraphs: [
+        "Employees were curious but unsure where AI fit and whether learning it would pay off. They needed task-specific examples, not generic demos, and training that covered limitations as well as capabilities.",
+      ],
+      bullets: [
+        "Phase 1: practical AI literacy with department-specific use cases",
+        "Phase 2: measurable pilots tracking time saved, quality and confidence",
+        "Phase 3: standardize proven workflows and grow internal AI champions",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "Welch's received a phased plan that treats generative AI as an organizational capability rather than a software purchase, with governance that matures alongside experimentation.",
       ],
     },
 
-    research: {
-      title: "Research Approach",
-
-      content: [
-        "We used a mixed-methods approach to avoid treating AI adoption as a simple usage-rate problem. Employee interviews provided context around motivations, frustrations, and expectations while available usage information helped us examine broader adoption patterns.",
-        "Twelve stakeholders across three departments participated in interviews. Using participants from multiple organizational functions helped us compare how role requirements, technical familiarity, and workflow structure influenced perceptions of generative AI.",
-      ],
-
-      subsections: [
-        {
-          heading: "Methods",
-          points: [
-            "12 stakeholder interviews",
-            "Participants across 3 departments",
-            "Semi-structured interview protocol",
-            "Thematic coding of qualitative responses",
-            "Affinity mapping to identify recurring patterns",
-            "Cross-department comparison",
-            "Triangulation with available usage analytics",
-          ],
-        },
-        {
-          heading: "Research Topics",
-          points: [
-            "Current generative AI usage",
-            "Perceived benefits and limitations",
-            "Workflow integration opportunities",
-            "Training and support needs",
-            "Concerns around accuracy and responsible use",
-            "Perceived return on time and effort",
-            "Organizational readiness for broader adoption",
-          ],
-        },
-      ],
-    },
-
-    analysis: {
-      title: "Analysis & Key Findings",
-
-      content: [
-        "The research showed that resistance to generative AI was not primarily caused by a lack of interest. Many employees were curious about the technology, but uncertainty about where to use it, how to evaluate its output, and whether the time spent learning it would produce meaningful value limited adoption.",
-        "Different departments also had different levels of readiness. This meant that a single organization-wide implementation strategy would likely ignore important differences in workflow, technical confidence, and use cases.",
-        "The analysis therefore reframed the adoption challenge from 'How do we get everyone to use AI?' to 'What support, workflows, and safeguards allow specific teams to use AI effectively?'",
-      ],
-
-      subsections: [
-        {
-          heading: "Primary Barriers",
-          points: [
-            "Limited structured training on practical AI use cases",
-            "Unclear productivity return for some employee workflows",
-            "Difficulty identifying appropriate tasks for AI assistance",
-            "Inconsistent confidence in evaluating AI-generated output",
-            "Questions surrounding responsible AI use",
-            "Change-management challenges across departments",
-          ],
-        },
-        {
-          heading: "Organizational Insight",
-          points: [
-            "AI maturity differed between teams",
-            "Employees needed task-specific examples rather than generic AI demonstrations",
-            "Adoption depended on perceived usefulness within existing workflows",
-            "Training needed to address both capability and limitations",
-            "Governance should evolve alongside experimentation rather than block all early exploration",
-          ],
-        },
-      ],
-    },
-
-    recommendations: {
-      title: "Strategic Recommendations",
-
-      content: [
-        "The final recommendations proposed a phased approach that allowed Welch's to build organizational capability before attempting broad standardization.",
-        "The strategy emphasized experimentation, measurable workflow pilots, internal knowledge sharing, and governance that could mature as the organization learned where generative AI created meaningful value.",
-      ],
-
-      subsections: [
-        {
-          heading: "Phase 1: Build AI Literacy",
-          points: [
-            "Introduce practical AI literacy training",
-            "Demonstrate department-specific use cases",
-            "Teach employees how to validate AI-generated output",
-            "Create a safe environment for structured experimentation",
-          ],
-        },
-        {
-          heading: "Phase 2: Test Workflow Pilots",
-          points: [
-            "Identify repetitive or high-friction workflows",
-            "Select measurable departmental pilot projects",
-            "Track time savings, quality, usability, and employee confidence",
-            "Document failure cases as well as successful use cases",
-          ],
-        },
-        {
-          heading: "Phase 3: Scale What Works",
-          points: [
-            "Establish organization-wide guidance based on pilot evidence",
-            "Standardize approved tools where appropriate",
-            "Develop reusable workflow templates",
-            "Create AI champions who can support peer learning",
-            "Continuously evaluate adoption and business value",
-          ],
-        },
-      ],
-
-      metrics: [
-        {
-          label: "Stakeholder Interviews",
-          value: "12",
-        },
-        {
-          label: "Departments",
-          value: "3",
-        },
-        {
-          label: "Employees Supported",
-          value: "200+",
-        },
-        {
-          label: "Research Approach",
-          value: "Mixed Methods",
-        },
-      ],
-    },
-
-    process: {
-      title: "",
-      content: [],
-    },
-
-    outcome: {
-      title: "Outcome & Reflection",
-
-      content: [
-        "The project produced a set of recommendations designed to help Welch's approach generative AI as an organizational capability rather than simply a new software purchase.",
-        "The work reinforced one of my core product principles: adoption problems often reveal product and workflow problems. Understanding why people hesitate, create workarounds, or abandon a tool can be just as important as measuring whether the tool technically functions.",
-      ],
-    },
+    tags: ["AI Strategy", "Mixed-Methods Research", "Stakeholder Interviews", "Organizational Change"],
+    resources: [],
+    restrictedNote: "Final presentation materials were prepared for Welch's and are not publicly available.",
   },
 
   /* =========================================================
      WHISK & WHISPER
   ========================================================= */
-
   {
     id: "whisk-whisper",
     title: "Whisk & Whisper: Voice-Enabled Cooking Assistant",
-    year: "September - December 2025",
+    organization: "Bentley University · HF764 Conversational UI",
     role: "Technical Lead & UX Systems Architect",
-    icon: "bi-mic",
+    collaboration: "team",
+    contribution:
+      "As technical lead, I translated user needs into feature workflows, interaction logic and system requirements, and owned the hand-off between the interface and the voice service.",
+    timeline: "Sep 2025 – Dec 2025",
+    completed: "2025-12",
+    kind: "course-project",
+    scale: "case-study",
+    lab: true,
+    disciplines: ["human-centered-ai", "engineering-systems", "product-strategy", "ux-research"],
 
-    brief:
-      "Voice-enabled cooking experience exploring how conversational interaction can reduce friction during hands-busy, attention-intensive tasks.",
-
-    tags: [
-      "Voice UX",
-      "Human Factors",
-      "Conversational AI",
-      "Interaction Design",
-      "Prototyping",
+    description:
+      "A hands-free, voice-first cooking assistant for people who find recipes on social media. Five moderated sessions exposed state and feedback failures that reshaped the interaction architecture.",
+    summary:
+      "Following short-form video recipes while cooking means constant rewinding and losing your place. Our team built Whisk & Whisper, a voice-first assistant that guides recipes step by step. As technical lead, I designed the interaction logic and system architecture. Five moderated sessions surfaced looping, state and feedback failures, which we fixed in the next iteration.",
+    highlights: [
+      "Five moderated think-aloud sessions (ages 21–35), each with five tasks across the Figma and voice prototypes.",
+      "Average satisfaction of 2.5/5 in testing pointed to real interaction failures rather than polish issues.",
+      "The assistant heard itself and looped “next”; the microphone now pauses while speech plays back.",
+      "Step-state tracking (current step, last command) makes “repeat” always refer to the active step.",
+    ],
+    metrics: [
+      { label: "Moderated sessions", value: "5" },
+      { label: "Avg satisfaction in testing", value: "2.5/5" },
+      { label: "Core voice intents", value: "5" },
     ],
 
-    techStack: ["JavaScript", "Node.js", "Express", "OpenAI Voice", "HTML/CSS"],
-
-    prototypeLink: "https://github.com/icodealittle/whisk-whisper",
-
-    overview: {
-      title: "Project Overview",
-      quote:
-        "The best interface in the kitchen may be the one you do not have to touch.",
-
-      content: [
-        "Whisk & Whisper explores how voice interaction can support people while they cook. Traditional recipe applications often assume that users can continuously look at and interact with a screen, even when their hands are occupied and their attention is divided between preparation, timing, heat, and multiple ingredients.",
-        "The project reframed the recipe experience as a hands-busy interaction problem. Instead of simply placing written recipes behind a voice interface, we explored how recipe information should be structured differently when users navigate through conversation.",
-        "As Technical Lead and UX Systems Architect, I translated user needs into feature workflows, interaction logic, system requirements, and the technical handoff between the user interface and voice service.",
+    challenge: {
+      paragraphs: [
+        "Cooking divides attention between hands, heat and timing. Recipe apps assume you can keep looking at and touching a screen. We treated it as a hands-busy interaction problem: deliver the right step at the right moment without asking users to remember extra detail.",
       ],
-
-      subsections: [
-        {
-          heading: "Design Challenge",
-          points: [
-            "Reduce unnecessary screen interaction during cooking",
-            "Help users maintain awareness of their current recipe step",
-            "Support interruptions and repeated instructions",
-            "Design voice commands that feel predictable and easy to remember",
-            "Prevent conversational errors from disrupting the cooking workflow",
-          ],
-        },
+    },
+    approach: {
+      paragraphs: [
+        "User research and competitor analysis led to journey mapping, MVP prioritization and a conversational design built around “Chef,” a friendly cooking persona.",
+      ],
+      bullets: [
+        "A small, memorable intent set: Start, Next, Repeat, Previous and Tip",
+        "Recipes modelled as states, so the assistant always knows where the user is",
+        "Testing focused on failure cases: unrecognized phrasing, repeats, interruptions and desynchronized state",
+      ],
+    },
+    insights: {
+      paragraphs: [
+        "A natural-sounding voice isn't enough. Conversational AI needs clear states, predictable behavior and recovery when speech recognition fails.",
+      ],
+      bullets: [
+        "Ingredient confirmation flow, spoken and on screen",
+        "A clear completion cue at the end of a recipe",
+        "Glowing mic indicator for listening and speaking states, with glanceable step progress",
+        "Recipe import from Instagram and TikTok",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "A working prototype showing how voice can support a physical task when touching a screen is inconvenient. The 2.5/5 satisfaction score comes from the sessions that drove these fixes.",
       ],
     },
 
-    research: {
-      title: "Understanding the Cooking Workflow",
-
-      content: [
-        "The design process focused on moments where conventional recipe interfaces create friction. Cooking requires users to divide their attention between physical actions, timing, preparation, and instructions.",
-        "These observations helped us treat cognitive load as a systems problem rather than simply a visual-interface problem. The product needed to provide information at the correct moment without requiring users to remember unnecessary details.",
-      ],
-
-      subsections: [
-        {
-          heading: "Recurring User Needs",
-          points: [
-            "Hands-free access to instructions",
-            "Simple confirmation of the current step",
-            "Ability to repeat information without restarting the workflow",
-            "Clear timing information",
-            "Support for interruptions and task switching",
-            "Predictable commands that require minimal learning",
-          ],
-        },
-      ],
-    },
-
-    design: {
-      title: "Interaction & System Design",
-
-      content: [
-        "Recipes were transformed from static blocks of text into structured interaction sequences. Each step became a state within the cooking workflow, allowing the interface to respond differently depending on where the user was in the recipe.",
-        "The interaction model prioritized a small number of memorable commands rather than attempting to support unrestricted conversation. This made system behavior easier for users to predict and easier for the prototype to handle reliably.",
-      ],
-
-      subsections: [
-        {
-          heading: "Core Interaction Patterns",
-          points: [
-            '"Next" advances to the following instruction',
-            '"Repeat" restates the current instruction',
-            "Timing-related questions provide contextual cooking information",
-            "Step state is preserved so users know where they are in the recipe",
-            "Ingredient and preparation information is surfaced when relevant",
-          ],
-        },
-        {
-          heading: "Human Factors Considerations",
-          points: [
-            "Minimize memory requirements during multitasking",
-            "Reduce visual attention shifts between food and screen",
-            "Maintain clear system status",
-            "Provide recoverable interactions when speech recognition fails",
-            "Avoid overloading users with long spoken instructions",
-          ],
-        },
-      ],
-    },
-
-    prototype: {
-      title: "Technical Prototype",
-
-      content: [
-        "The prototype connected the user-facing cooking experience with a structured recipe system and voice interaction layer. Frontend interactions, recipe state, and voice commands were designed as connected parts of the same system rather than independent features.",
-        "Testing focused heavily on failure conditions. Voice systems can misunderstand users, receive incomplete commands, or respond at inappropriate times, so documenting edge cases became an important part of the design process.",
-      ],
-
-      subsections: [
-        {
-          heading: "System Components",
-          points: [
-            "JavaScript-based interface",
-            "Node.js and Express service layer",
-            "OpenAI Voice integration",
-            "Structured recipe and step logic",
-            "Voice command handling",
-            "Frontend-to-voice-service handoff",
-          ],
-        },
-        {
-          heading: "Failure Cases Evaluated",
-          points: [
-            "Unrecognized commands",
-            "Repeated commands",
-            "Unexpected user phrasing",
-            "Incorrect step advancement",
-            "Interrupted interaction",
-            "Voice service and interface state becoming unsynchronized",
-          ],
-        },
-      ],
-    },
-
-    outcome: {
-      title: "Outcome & Reflection",
-
-      content: [
-        "Whisk & Whisper resulted in a functional prototype demonstrating how voice interaction can support a physical task when screen-based interaction becomes inconvenient.",
-        "More importantly, the project reinforced that conversational AI needs strong interaction architecture. A natural-sounding voice alone does not create a usable product. The system still needs clear states, predictable behavior, error recovery, and thoughtful information sequencing.",
-        "The project strengthened my interest in designing AI products where Human Factors and technical architecture have to work together.",
-      ],
-
-      metrics: [
-        {
-          label: "Project Duration",
-          value: "4 months",
-        },
-        {
-          label: "Primary Interaction",
-          value: "Voice-first",
-        },
-        {
-          label: "Core Context",
-          value: "Hands-busy tasks",
-        },
-      ],
-    },
-
-    process: {
-      title: "",
-      content: [],
-    },
+    tags: ["Voice UX", "Conversational AI", "Interaction Design", "Prototyping", "Usability Testing"],
+    tools: ["JavaScript", "Node.js", "Express", "Web Speech API", "OpenAI text-to-speech", "Figma"],
+    resources: [
+      { label: "View Source Code on GitHub", href: "https://github.com/icodealittle/whisk-whisper", type: "code" },
+      { label: "View Case Study (Portfolio Deck)", href: "/pdfs/Alex_Chea_Portfolio.pdf", type: "case-study" },
+    ],
   },
 
   /* =========================================================
      EASEPATCH
   ========================================================= */
-
   {
     id: "easepatch",
     title: "EasePatch: Sanofi Device Innovation Challenge",
-    year: "May 2025 – Oct 2025",
+    organization: "Sanofi 2025 Device Innovation Challenge",
     role: "Project Manager & UX Designer",
-    icon: "bi-bandaid",
+    collaboration: "team",
+    contribution:
+      "I managed the project and led UX research, product design and human factors integration, coordinating research, feasibility and the final narrative presented to industry judges and Sanofi product leadership.",
+    timeline: "May 2025 – Oct 2025",
+    completed: "2025-10",
+    kind: "competition",
+    scale: "case-study",
+    disciplines: ["human-factors", "product-strategy", "ux-research"],
 
-    brief:
-      "Patient-centered wearable drug-delivery concept designed around comfort, confidence, feedback clarity, discretion, and long-term usability.",
-
-    tags: [
-      "Medical Device",
-      "Patient Research",
-      "Human Factors",
-      "Product Strategy",
-      "Usability Testing",
+    description:
+      "A patient-first wearable for large-volume drug delivery, designed around comfort, discretion and confidence for people who self-inject. Testing with ten participants rated user confidence 4.9 out of 5.",
+    summary:
+      "Large-volume on-body drug delivery devices can work clinically and still leave patients anxious and self-conscious. For Sanofi's 2025 Device Innovation Challenge, I managed the project and led UX and human factors work on EasePatch, a smart patch with an optional belt. Testing with 10 participants rated confidence 4.9/5 and feedback clarity 4.8/5.",
+    highlights: [
+      "Interviews with 10 participants surfaced three needs: less pain and irritation, confidence through feedback, and a discreet form.",
+      "An LED and haptic status system (blue ready, yellow active, red error) targeted the uncertainty that drove anxiety.",
+      "Usability testing with patients and clinicians averaged 4.5–4.9 out of 5 across five measures.",
+      "Defined a 12-month roadmap and a $255K–$450K prototype-to-pilot budget.",
+    ],
+    metrics: [
+      { label: "User confidence", value: "4.9/5" },
+      { label: "Feedback clarity", value: "4.8/5" },
+      { label: "Participants", value: "10" },
     ],
 
-    pdfLink:
-      "https://www.figma.com/deck/w5EER5qMAfYm1QdY7cGMXO/Sanofi?node-id=232-1171&t=jfc4DMtvj8gZmeGH-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",
-
-    overview: {
-      title: "Project Overview",
-      quote: "Care that's easy to wear.",
-
-      content: [
-        "EasePatch was developed for the Sanofi Device Innovation Challenge as a concept for improving the experience of large-volume on-body drug delivery.",
-        "The project began with a simple observation: medical devices can perform their clinical function correctly while still creating anxiety, uncertainty, discomfort, or embarrassment for the person wearing them.",
-        "Our goal was therefore broader than designing a delivery mechanism. We wanted to understand how the physical form, feedback system, attachment method, and overall experience could increase patient confidence while accommodating real everyday behavior.",
-        "As Project Manager and UX Designer, I helped coordinate research, product feasibility, usability considerations, cross-functional inputs, and the final product narrative presented to industry judges and Sanofi product leadership.",
+    challenge: {
+      paragraphs: [
+        "Existing on-body devices put function before experience. Patients worry about discomfort, visibility, adhesive irritation and whether the device is working. The goal was a patient-first device that builds confidence while staying within sustainability and regulatory constraints.",
       ],
-
-      subsections: [
-        {
-          heading: "Design Objectives",
-          points: [
-            "Reduce uncertainty during device use",
-            "Improve comfort during extended wear",
-            "Make device status immediately understandable",
-            "Support different lifestyles and body positions",
-            "Balance sustainability with medical-device constraints",
-            "Create an experience that feels discreet rather than clinical or intimidating",
-          ],
-        },
+    },
+    approach: {
+      paragraphs: [
+        "User interviews and affinity mapping produced three patient personas, a user flow from receiving the device to replacing it, and a two-part concept tested with 10 participants.",
+      ],
+      bullets: [
+        "Evaluated application, comfort, status understanding, discretion and confidence",
+        "Ratings combined with participant comments to direct iterations",
+      ],
+      ratings: [
+        { label: "Ease of application", value: "4.7/5" },
+        { label: "Comfort & adhesion", value: "4.6/5" },
+        { label: "Feedback clarity", value: "4.8/5" },
+        { label: "Discretion", value: "4.5/5" },
+        { label: "User confidence", value: "4.9/5" },
+      ],
+      ratingsCaption: "Usability ratings, 10 participants, scale 0–5",
+    },
+    insights: {
+      paragraphs: [
+        "Comfort and emotional reassurance were closely connected. Clear status feedback reduced anxiety, and a low-profile, neutral form supported discretion.",
+      ],
+      bullets: [
+        "Simplified LED sequence and haptic confirmation of state changes",
+        "Softer, temperature-adaptive adhesive and a more adjustable belt clasp",
+        "Modular battery and recyclable components",
+        "Companion app prototype for dose tracking",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "EasePatch was presented to industry judges and Sanofi product leadership with a 12-month development roadmap and a budget from concept refinement through pilot manufacturing. Feedback, comfort and discretion became product requirements rather than aesthetic extras.",
       ],
     },
 
-    researchTesting: {
-      title: "Research & Usability Testing",
-
-      content: [
-        "The research examined both functional and emotional dimensions of wearable drug delivery. We considered not only whether users could operate the device, but how confident they felt while doing so.",
-        "Testing with 10 participants focused on application, comfort, feedback clarity, discretion, and confidence. Participant comments were used alongside rating data to identify where the concept needed refinement.",
-        "Feedback repeatedly showed that uncertainty about whether the device was functioning correctly could create unnecessary anxiety. This made system feedback one of the most important design priorities.",
-      ],
-
-      subsections: [
-        {
-          heading: "What We Evaluated",
-          points: [
-            "Ease of application",
-            "Comfort during wear",
-            "Understanding of device status",
-            "Visibility and discretion",
-            "Confidence that delivery was progressing correctly",
-            "Preferences for feedback modalities",
-          ],
-        },
-        {
-          heading: "Usability Results",
-          points: [
-            "Ease of Application: 4.7/5",
-            "Comfort & Adhesion: 4.6/5",
-            "Feedback Clarity: 4.8/5",
-            "Discretion: 4.5/5",
-            "User Confidence: 4.9/5",
-          ],
-        },
-        {
-          heading: "Recurring Insights",
-          points: [
-            "Users wanted a secure attachment method that still felt comfortable during movement",
-            "Low-profile form and neutral appearance supported discretion",
-            "LED and haptic feedback reduced uncertainty",
-            "Participants wanted device status to be understandable without opening another application",
-            "Comfort and emotional reassurance were closely connected",
-          ],
-        },
-      ],
-    },
-
-    designOutcome: {
-      title: "Design Development",
-
-      content: [
-        "Research findings were translated into a two-part wearable concept combining physical comfort with multimodal status feedback.",
-        "The feedback system was intentionally simplified so that users could understand the device state quickly. Rather than relying on detailed text, the concept used color and vibration to communicate readiness, active delivery, and error conditions.",
-        "The physical concept also evolved in response to usability feedback, including changes to adhesive considerations, wearable attachment, and modular components.",
-      ],
-
-      subsections: [
-        {
-          heading: "Core Product Decisions",
-          points: [
-            "Medical-grade silicone and skin-conscious material direction",
-            "LED status communication",
-            "Haptic confirmation for important state changes",
-            "Low-profile wearable form",
-            "Optional belt-clip configuration",
-            "Modular battery concept",
-            "Replaceable or recyclable component strategy",
-          ],
-        },
-        {
-          heading: "Feedback System",
-          points: [
-            "Blue: Device ready",
-            "Yellow: Delivery active",
-            "Red: Attention or error state",
-            "Vibration reinforces important state transitions",
-          ],
-        },
-        {
-          heading: "Proposed Development Roadmap",
-          points: [
-            "Months 1-3: Form-factor and interaction prototyping",
-            "Months 4-6: Usability testing and adhesive refinement",
-            "Months 7-9: Integrated higher-fidelity testing",
-            "Months 10-12: Final prototype and pre-regulatory preparation",
-          ],
-        },
-      ],
-
-      metrics: [
-        {
-          label: "Participants",
-          value: "10",
-        },
-        {
-          label: "User Confidence",
-          value: "4.9/5",
-        },
-        {
-          label: "Ease of Application",
-          value: "4.7/5",
-        },
-        {
-          label: "Feedback Clarity",
-          value: "4.8/5",
-        },
-      ],
-    },
-
-    process: {
-      title: "",
-      content: [],
-    },
-
-    outcome: {
-      title: "Outcome & Reflection",
-
-      content: [
-        "EasePatch demonstrated how Human Factors can shape a medical-device concept beyond basic functionality. Feedback, comfort, discretion, and confidence became product requirements rather than secondary aesthetic considerations.",
-        "The project also gave me experience balancing user needs with feasibility, cost, operational constraints, and product-development considerations. That balance is especially important in healthcare, where an ideal user experience must still work within technical and regulatory realities.",
-      ],
-    },
+    tags: ["Medical Device", "Human Factors", "Patient Research", "Usability Testing", "Product Strategy"],
+    resources: [
+      { label: "View Full Case Study", href: "/pdfs/Sanofi.pdf", type: "case-study" },
+      {
+        label: "View Project Presentation (Figma)",
+        href: "https://www.figma.com/deck/w5EER5qMAfYm1QdY7cGMXO/Sanofi?node-id=232-1171&t=jfc4DMtvj8gZmeGH-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",
+        type: "figma",
+      },
+    ],
+    cover: easepatchGallery[0],
+    gallery: easepatchGallery,
+    galleryTitle: "Personas, flows and device studies",
   },
 
   /* =========================================================
      HYDRATRIM
   ========================================================= */
-
   {
     id: "hydratrim",
     title: "Hydra-Trim: L'Oréal Brandstorm 2025",
-    year: "November 2024 - April 2025",
+    organization: "L'Oréal Brandstorm 2025",
     role: "Product Manager & Human Factors Researcher",
-    icon: "bi-moisture",
+    contribution:
+      "I combined product management with human factors research: customer needs, positioning, usability, feature direction, cost and business feasibility.",
+    timeline: "Nov 2024 – Apr 2025",
+    completed: "2025-04",
+    kind: "competition",
+    scale: "case-study",
+    disciplines: ["product-strategy", "human-factors", "ux-research"],
 
-    brief:
-      "Connected grooming concept combining hydration sensing, AI-guided feedback, sustainable components, and product strategy for a consumer beauty experience.",
-
-    tags: [
-      "Product Management",
-      "Human Factors",
-      "AI Integration",
-      "Consumer Research",
-      "Product Strategy",
+    description:
+      "A hydration-tracking smart shaver for Gen Z, priced at $70–$100 between premium and connected grooming. Testing with eight participants led to a simpler, icon-led interface.",
+    summary:
+      "For L'Oréal Brandstorm 2025, HydraTrim combined bio-impedance hydration sensing, AI guidance and blade recycling in one grooming device. As product manager and human factors researcher, I balanced user value, positioning and feasibility. Testing with eight Gen Z participants rated product understanding 4.7/5, and sustainability features emerged as a real purchase motivator.",
+    highlights: [
+      "92% of participants identified key controls and 85% found the hydration data understandable.",
+      "78% cited blade recycling as a reason to buy, tying sustainability to retention.",
+      "Positioned against Gillette Labs, Braun, Panasonic and Philips at a $70–$100 retail target.",
+      "Redesigned with a color-coded hydration scale, in-app tooltips, tactile buttons and icons in place of text.",
+    ],
+    metrics: [
+      { label: "Product understanding", value: "4.7/5" },
+      { label: "Cited recycling as a purchase driver", value: "78%" },
+      { label: "Participants", value: "8" },
     ],
 
-    pdfLink:
-      "https://drive.google.com/file/d/1I973FS_n5c4PT0BgAC3NwCzkKdiiBhET/view?usp=drive_link",
-
-    overview: {
-      title: "Project Overview",
-      quote:
-        "What if a grooming device could help users understand their skin rather than simply remove hair?",
-
-      content: [
-        "Hydra-Trim was developed for L'Oréal Brandstorm as a connected grooming concept combining shaving, hydration sensing, AI-supported guidance, and sustainable product design.",
-        "The project explored a shift from single-purpose grooming devices toward connected self-care products. Rather than competing only on shaving performance, Hydra-Trim was positioned around helping users understand hydration and build more informed grooming routines.",
-        "My role combined product management and Human Factors research. I worked across customer needs, product positioning, usability, feature direction, cost considerations, and business feasibility.",
-        "This required balancing three perspectives at the same time: whether users would understand and value the product, whether the concept differentiated itself from existing grooming products, and whether its positioning could support a realistic market strategy.",
-      ],
-
-      subsections: [
-        {
-          heading: "Product Opportunity",
-          points: [
-            "Combine grooming and skincare into one connected experience",
-            "Make hydration information understandable to non-expert users",
-            "Differentiate from conventional premium shavers",
-            "Create a sustainability story beyond disposable components",
-            "Build a product concept aligned with younger consumers' interest in self-care and connected technology",
-          ],
-        },
-        {
-          heading: "Competitive Position",
-          points: [
-            "Evaluated premium grooming competitors including Gillette Labs, Braun, and Panasonic",
-            "Positioned Hydra-Trim between conventional premium grooming and connected personal-care technology",
-            "Explored $70-$100 target pricing",
-            "Differentiated through hydration sensing, AI-supported guidance, and modular components",
-          ],
-        },
+    challenge: {
+      paragraphs: [
+        "Grooming devices compete on shaving performance. The opportunity was a connected self-care product that helps users understand their skin, with a sustainability story beyond disposable blades. Every feature needed a reason to exist and a price customers would accept.",
       ],
     },
-
-    process: {
-      title: "Research, Product Strategy & Evaluation",
-
-      content: [
-        "The concept was evaluated from both user-experience and commercial perspectives. Research focused on whether the hydration feature was understandable, whether users considered it valuable, and how sustainability affected product perception.",
-        "Usability evaluation also examined how easily participants could interpret controls and hydration information without receiving extensive explanation.",
-        "In parallel, product analysis considered pricing, competitive positioning, feature differentiation, launch strategy, and metrics that could be used to evaluate adoption.",
+    approach: {
+      paragraphs: [
+        "Usability testing with eight participants (frequent shavers, tech adopters and eco-conscious users) using a digital prototype and mock hardware, alongside SWOT and competitive analysis.",
       ],
-
-      subsections: [
-        {
-          heading: "Human Factors Focus",
-          points: [
-            "Comprehension of hydration feedback",
-            "Interpretation of controls",
-            "Interaction with the companion experience",
-            "Perceived comfort and ergonomics",
-            "Understanding of sustainability features",
-          ],
-        },
-        {
-          heading: "Product Management Focus",
-          points: [
-            "Competitive differentiation",
-            "Feature prioritization",
-            "Target pricing",
-            "Cost considerations",
-            "Launch and retention metrics",
-            "Market-growth assumptions",
-          ],
-        },
+      ratings: [
+        { label: "Product understanding", value: "4.7/5" },
+        { label: "Interface usability", value: "4.5/5" },
+        { label: "Comfort & ergonomics", value: "4.4/5" },
+        { label: "Sustainability value", value: "4.6/5" },
+        { label: "Likelihood to purchase", value: "4.3/5" },
       ],
-
-      metrics: [
-        {
-          label: "Product Understanding",
-          value: "4.7/5",
-        },
-        {
-          label: "Interface Usability",
-          value: "4.5/5",
-        },
-        {
-          label: "Comfort & Ergonomics",
-          value: "4.4/5",
-        },
-        {
-          label: "Sustainability Value",
-          value: "4.6/5",
-        },
-        {
-          label: "Target Price",
-          value: "$70-$100",
-        },
-      ],
+      ratingsCaption: "Average ratings, 8 participants, scale 0–5",
     },
-
     insights: {
-      title: "Research Insights",
-
-      content: [
-        "Participants generally understood the value of hydration feedback but needed the information presented in a simpler and more immediately interpretable format.",
-        "Sustainability also influenced how participants perceived the concept. Modular components and blade-recycling ideas helped position the product as a longer-term system rather than another disposable grooming device.",
-        "These findings reinforced that connected products should not expose users to more data simply because sensors can generate it. Information has to be translated into understandable and actionable feedback.",
+      paragraphs: [
+        "Users valued hydration feedback but wanted it simpler. Connected products shouldn't expose more data just because sensors can produce it; information has to become understandable, actionable feedback.",
       ],
-
-      subsections: [
-        {
-          heading: "Design Iterations",
-          points: [
-            "Simplified hydration visualization",
-            "Introduced clearer status cues",
-            "Reduced reliance on technical terminology",
-            "Added contextual guidance for unfamiliar functionality",
-            "Explored tactile feedback for physical controls",
-            "Used familiar icons where possible to reduce interpretation effort",
-          ],
-        },
+    },
+    outcomes: {
+      paragraphs: [
+        "The final concept paired the product with a go-to-market plan: influencer-led discovery on TikTok and YouTube, a recycling rewards program, and KPI milestones from click-through and units sold to market share. This was a concept-stage evaluation with a prototype and mock hardware.",
       ],
     },
 
-    outcome: {
-      title: "Outcome & Reflection",
-
-      content: [
-        "Hydra-Trim became more than a smart-device concept. It became an exercise in connecting user value, technical capability, product positioning, pricing, and measurable business outcomes.",
-        "The project strengthened my understanding of product management because every feature needed a reason to exist. Sensor technology, AI guidance, sustainability, and companion interactions had to support a coherent customer value proposition rather than exist simply as innovative features.",
-      ],
-
-      subsections: [
-        {
-          heading: "Product Strategy",
-          points: [
-            "Targeted younger consumers interested in grooming and self-care",
-            "Explored influencer-led discovery through social platforms",
-            "Connected sustainability to retention through recycling concepts",
-            "Defined launch, retention, and market-growth KPIs",
-            "Used $70-$100 pricing as a target for balancing feature value and accessibility",
-          ],
-        },
-      ],
-    },
+    tags: ["Product Management", "Human Factors", "Consumer Research", "Competitive Analysis", "Go-to-Market"],
+    resources: [
+      { label: "View Full Case Study", href: "/pdfs/Hydra-Trim.pdf", type: "case-study" },
+      {
+        label: "View Project Materials (Google Drive)",
+        href: "https://drive.google.com/file/d/1I973FS_n5c4PT0BgAC3NwCzkKdiiBhET/view?usp=drive_link",
+        type: "document",
+      },
+    ],
   },
 
   /* =========================================================
      ALEXOS 95
   ========================================================= */
-
   {
     id: "alexos95",
     title: "AlexOS 95: Retro Desktop Portfolio",
-    year: "Oct 2025 – Present",
+    organization: "Personal portfolio, version 1",
     role: "Product Designer & Developer",
-    icon: "bi-laptop",
+    collaboration: "individual",
+    timeline: "Oct 2025",
+    completed: "2025-10",
+    kind: "personal",
+    scale: "case-study",
+    lab: true,
+    disciplines: ["product-strategy", "engineering-systems", "ux-research"],
 
-    brief:
-      "Interactive Windows 95-inspired portfolio combining nostalgic interaction patterns with modern UX, responsive design, and frontend development.",
-
-    tags: [
-      "Product Design",
-      "UX/UI",
-      "Frontend Development",
-      "Interaction Design",
-      "Responsive Design",
+    description:
+      "The previous version of this site: a Windows 95-style portfolio redesigned from expert feedback. Time to find a UX case study fell from 67 to 29 seconds.",
+    summary:
+      "Feedback from ten UX professionals showed my earlier portfolio read as developer-centric and buried my research work. I treated the redesign as a UX project, using heuristic evaluation, cognitive walkthroughs and benchmarking, then designed and built AlexOS 95 in React and TypeScript. Time to locate a UX case study fell from 67 to 29 seconds.",
+    highlights: [
+      "Heuristic evaluation found 6 moderate and 2 severe usability issues in the old site.",
+      "In a cognitive walkthrough, 60% failed on the first attempt to find a UX research project within 60 seconds.",
+      "83% of 12 peers and recruiters preferred the version with a consistent header and subdued accents.",
+      "Perceived professionalism rose from 3.1 to 4.6 and narrative clarity from 2.8 to 4.5 (out of 5).",
+    ],
+    metrics: [
+      { label: "Time to find a case study", value: "67s → 29s" },
+      { label: "Perceived professionalism", value: "3.1 → 4.6" },
     ],
 
-    techStack: ["React", "TypeScript", "Vite", "React Router", "CSS Modules"],
-
-    prototypeLink: "https://github.com/icodealittle/retro",
-
-    overview: {
-      title: "Background & Problem",
-      quote:
-        "A portfolio should not only show what I designed. The portfolio itself should demonstrate how I think about products and interaction.",
-
-      content: [
-        "My earlier portfolio functioned primarily as a digital résumé and project archive. It contained the necessary information, but the experience did not clearly communicate the relationship between my technical background, UX research work, Human Factors education, and product-design interests.",
-        "The redesign therefore became a UX project itself. The users were hiring managers, recruiters, designers, researchers, and collaborators who needed to understand my background quickly without losing access to deeper case-study information.",
-        "I chose the Windows 95 desktop metaphor because it provided a recognizable interaction model while also giving the portfolio a distinct personality. The challenge was preserving that character without allowing nostalgia to interfere with navigation, readability, responsiveness, or accessibility.",
+    challenge: {
+      paragraphs: [
+        "The old site worked technically but didn't communicate my research identity. Expert reviewers found inconsistent colors, unclear navigation, and too few metrics or artifacts to make outcomes tangible.",
       ],
-
-      subsections: [
-        {
-          heading: "Design Problems",
-          points: [
-            "Project discovery was slower than it should be",
-            "UX research work was not immediately visible",
-            "Technical and design work appeared disconnected",
-            "Long project descriptions were difficult to scan",
-            "Visual inconsistency weakened the overall narrative",
-            "The site needed a stronger distinction from conventional portfolio templates",
-          ],
-        },
+    },
+    approach: {
+      paragraphs: ["Four methods, each with a measurable output."],
+      bullets: [
+        "Heuristic evaluation against Nielsen's ten heuristics",
+        "Cognitive walkthroughs simulating recruiter and peer tasks",
+        "Expert review interviews (n = 10)",
+        "Benchmarking five graduate UX portfolios",
+      ],
+    },
+    insights: {
+      paragraphs: [
+        "Visitors wanted the story behind each project, visible evidence, and one coherent identity. The Windows 95 desktop became the information architecture: projects open like applications and a taskbar keeps context.",
+      ],
+      bullets: [
+        "Consistent grid, type rhythm and accent palette",
+        "Metrics surfaced on every project card",
+        "Navigation labels tested with card sorting",
+      ],
+    },
+    outcomes: {
+      paragraphs: [
+        "Faster discovery and a clearer identity, built in React, TypeScript, Vite and CSS Modules. The current site is its successor. Results come from small peer and recruiter samples, not moderated testing with external recruiters.",
       ],
     },
 
-    designPhilosophy: {
-      title: "Design Philosophy",
-
-      content: [
-        "The redesign used the desktop metaphor as a functional information architecture rather than decoration alone. Projects behave like applications, case studies open inside windows, and the taskbar provides persistent access to active content.",
-        "The visual system intentionally borrows familiar desktop conventions while adapting them to modern portfolio needs.",
-      ],
-
-      subsections: [
-        {
-          heading: "Core Principles",
-          points: [
-            "Make important work discoverable before decorative details",
-            "Use nostalgia as an interaction framework rather than a visual gimmick",
-            "Keep navigation predictable despite unconventional styling",
-            "Allow users to explore multiple projects without losing context",
-            "Preserve responsive behavior across screen sizes",
-            "Make technical implementation part of the design story",
-          ],
-        },
-      ],
-    },
-
-    buildAnimations: {
-      title: "Interaction & Technical Implementation",
-
-      content: [
-        "The portfolio was implemented as a React and TypeScript application using a desktop-window model. Each project can open independently, move across the interface, minimize to the taskbar, and return to the foreground.",
-        "This architecture required managing application state, window position, z-index behavior, routing, responsive layouts, and reusable content structures.",
-      ],
-
-      subsections: [
-        {
-          heading: "Technical Architecture",
-          points: [
-            "React component architecture",
-            "TypeScript interfaces for structured project content",
-            "React Router for project-level routing",
-            "Vite development environment",
-            "CSS Modules for scoped styling",
-            "Dynamic desktop-window state",
-            "Reusable project-detail sections",
-          ],
-        },
-        {
-          heading: "Interaction Decisions",
-          points: [
-            "Projects open like desktop applications",
-            "Windows can be moved, minimized, restored, and layered",
-            "Taskbar provides persistent project access",
-            "Featured projects appear before supporting academic work",
-            "Project cards prioritize role, date, context, and key themes",
-            "Detailed case studies remain available without overcrowding the homepage",
-          ],
-        },
-      ],
-    },
-
-    outcome: {
-      title: "Outcome & Reflection",
-
-      content: [
-        "The redesigned portfolio reduced the time required for users to locate important work while giving the site a stronger identity that reflects both my technical and UX background.",
-        "The project also became an example of how I approach product work: identify the audience, understand where the existing experience creates friction, build a system around those needs, and continue refining it based on how people actually use it.",
-      ],
-
-      metrics: [
-        {
-          label: "Task Time",
-          value: "67s → 29s",
-        },
-        {
-          label: "Primary Framework",
-          value: "React + TypeScript",
-        },
-        {
-          label: "Interface Model",
-          value: "Desktop OS",
-        },
-      ],
-    },
-
-    process: {
-      title: "",
-      content: [],
-    },
+    tags: ["Product Design", "Heuristic Evaluation", "Frontend Development", "A/B Testing"],
+    tools: ["React", "TypeScript", "Vite", "React Router", "CSS Modules"],
+    resources: [
+      { label: "View Full Case Study", href: "/pdfs/AlexOS%2095.pdf", type: "case-study" },
+      { label: "View Source Code on GitHub", href: "https://github.com/icodealittle/retro", type: "code" },
+    ],
   },
 
   /* =========================================================
      ZERO WASTE
   ========================================================= */
-
   {
     id: "zero-waste",
     title: "Zero Waste: Behavioral UX Experiment",
-    year: "Academic Project",
     role: "UX Researcher & Designer",
-    icon: "bi-recycle",
+    timeline: "2024",
+    completed: "2024-12",
+    kind: "research-study",
+    scale: "brief",
+    lab: true,
+    disciplines: ["ux-research", "product-strategy", "data-analytics"],
 
-    brief:
-      "Behavioral UX experiment examining whether interface design could influence everyday food-waste reduction behaviors.",
-
-    tags: [
-      "A/B Testing",
-      "Behavioral UX",
-      "Figma",
-      "User Research",
-      "Data Analysis",
+    description:
+      "An A/B experiment testing whether interface design could change everyday food-waste behavior, measured through what participants did over five days rather than by stated preference alone.",
+    summary:
+      "Sustainability interfaces only matter if they change what people do. I designed two high-fidelity Figma concepts and compared them through A/B testing with 10 participants over five days. The study measured behavior, not just preference, and found a 20% increase in adoption of the targeted food-waste reduction habits.",
+    highlights: [
+      "Two high-fidelity variants compared through A/B testing.",
+      "Behavior observed over five days, beyond the first session.",
+      "20% increase in adoption of the targeted behaviors.",
     ],
-
-    overview: {
-      title: "Project Overview",
-      quote:
-        "A sustainability interface is only useful if it can influence what people actually do.",
-
-      content: [
-        "Zero Waste explored how digital interfaces could encourage users to adopt more sustainable food-management behaviors.",
-        "Instead of measuring only whether participants liked an interface, the study focused on behavior. Two alternative high-fidelity designs were created and tested to examine which interaction approach better supported routine changes.",
-        "The project combined interface design, A/B testing, user research, and behavioral measurement.",
-      ],
-
-      subsections: [
-        {
-          heading: "Research Question",
-          points: [
-            "How can interface design encourage food-waste reduction behaviors?",
-            "Which interaction approach creates stronger motivation to change routines?",
-            "Do stated preferences align with actual behavior?",
-          ],
-        },
-      ],
+    metrics: [
+      { label: "Behavior adoption", value: "+20%" },
+      { label: "Participants", value: "10" },
+    ],
+    challenge: {
+      paragraphs: ["Can interface design encourage food-waste reduction, and do stated preferences match what people actually do?"],
     },
-
-    process: {
-      title: "Experiment Design",
-
-      content: [
-        "Two high-fidelity Figma interfaces were developed and compared through an A/B testing approach.",
-        "Ten participants interacted with the concepts, and behavior was observed over a five-day period to understand whether the experience translated into changes beyond the initial test session.",
-      ],
-
-      subsections: [
-        {
-          heading: "Methods",
-          points: [
-            "2 high-fidelity interface concepts",
-            "A/B testing",
-            "10 participants",
-            "5-day evaluation period",
-            "Behavior-focused outcome measurement",
-          ],
-        },
-      ],
+    approach: { paragraphs: ["Two Figma concepts, A/B testing with 10 participants, and a five-day behavioral measurement period."] },
+    insights: {
+      paragraphs: ["An interface can be easy to use without changing behavior, so evaluation should measure outcomes tied to the real problem."],
     },
+    outcomes: { paragraphs: ["A 20% increase in adoption of the targeted behaviors, from a small sample over a short period."] },
 
-    outcome: {
-      title: "Outcome",
-
-      content: [
-        "The experiment found a 20% increase in adoption of the targeted food-waste reduction behaviors.",
-        "The project reinforced the importance of distinguishing between usability and behavioral impact. An interface can be easy to use without necessarily changing behavior, so product evaluation should measure outcomes that connect directly to the problem being addressed.",
-      ],
-
-      metrics: [
-        {
-          label: "Participants",
-          value: "10",
-        },
-        {
-          label: "Prototype Variants",
-          value: "2",
-        },
-        {
-          label: "Study Duration",
-          value: "5 days",
-        },
-        {
-          label: "Behavior Adoption",
-          value: "+20%",
-        },
-      ],
-    },
+    tags: ["A/B Testing", "Behavioral UX", "Figma"],
+    resources: [],
   },
 
   /* =========================================================
-     FIGMA MENTAL MODELS
+     HF700 RESEARCH PAPERS (individual)
   ========================================================= */
-
-  {
-    id: "figma",
-    title: "Figma: Prior Knowledge, Schemas & Mental Models",
-    year: "Spring 2025",
-    role: "UX Researcher",
-    icon: "bi-brush",
-
-    brief:
-      "Cognitive UX analysis examining how existing knowledge and mental models affect the way users understand a complex professional design tool.",
-
-    tags: [
-      "Cognitive Psychology",
-      "Mental Models",
-      "UX Research",
-      "Interface Analysis",
-    ],
-
-    pdfLink: "/pdfs/Prior_knoweldge.pdf",
-
-    overview: {
-      title: "Research Overview",
-      quote:
-        "Users rarely approach an interface with a blank mental slate. Previous experiences shape what they expect to happen next.",
-
-      content: [
-        "This research examined Figma through the lens of schema theory and mental models. The goal was to understand how prior knowledge influences users' ability to interpret tools, navigation structures, components, and interface conventions.",
-        "Figma is particularly interesting because it combines familiar desktop-software conventions with concepts that may be unfamiliar to new users, including reusable components, nested layers, shared resources, and collaborative design systems.",
-        "The analysis focused on where Figma successfully activates familiar schemas and where users may need to construct entirely new mental models.",
-      ],
-
-      subsections: [
-        {
-          heading: "Cognitive Framework",
-          points: [
-            "Schema Theory",
-            "Prototype Theory",
-            "Exemplar Theory",
-            "Mental Models",
-            "Semantic Networks",
-            "Spreading Activation",
-          ],
-        },
-      ],
-    },
-
-    process: {
-      title: "Interface Analysis",
-
-      content: [
-        "The interface was evaluated across navigation, terminology, hierarchy, reusable components, property controls, and repeated interaction patterns.",
-        "Rather than judging the interface only by visual consistency, the analysis considered whether interface structures matched knowledge users were likely to bring from other applications.",
-      ],
-
-      subsections: [
-        {
-          heading: "Findings",
-          points: [
-            "Layer hierarchies leverage familiar file-organization schemas",
-            "Resource categories support semantic association and recognition",
-            "Component relationships require new schema development for inexperienced users",
-            "Repeated alignment interactions can become procedural knowledge",
-            "Consistent controls help experienced users transfer knowledge between tasks",
-          ],
-        },
-      ],
-    },
-
-    outcome: {
-      title: "Design Implications",
-
-      content: [
-        "Figma generally benefits from consistency and reusable interaction patterns, but complex component relationships can create a significant learning barrier for new users.",
-        "The analysis suggests that expert tools should not eliminate complexity entirely. Instead, they should scaffold users as their mental models become more sophisticated.",
-      ],
-
-      subsections: [
-        {
-          heading: "Recommendations",
-          points: [
-            "Introduce contextual explanations for unfamiliar component relationships",
-            "Use progressive disclosure for advanced functionality",
-            "Provide persistent visual cues during multi-step workflows",
-            "Connect unfamiliar concepts to recognizable interaction patterns",
-            "Adapt onboarding to different levels of prior design experience",
-          ],
-        },
-      ],
-    },
-  },
-
-  /* =========================================================
-     LINKEDIN
-  ========================================================= */
-
-  {
-    id: "linkedin",
-    title: "LinkedIn Jobs: Pre-Attentive Perception",
-    year: "Spring 2025",
-    role: "UX Researcher",
-    icon: "bi-briefcase",
-
-    brief:
-      "Cognitive interface analysis examining how visual hierarchy and pre-attentive processing influence the way users scan job-search information.",
-
-    tags: [
-      "Visual Perception",
-      "Cognitive Science",
-      "Information Architecture",
-      "UX Analysis",
-    ],
-
-    pdfLink: "/pdfs/Pre_attentive.pdf",
-
-    overview: {
-      title: "Research Overview",
-      quote:
-        "Before users consciously read an interface, their visual system has already begun deciding what deserves attention.",
-
-      content: [
-        "This project examined LinkedIn Jobs through the lens of pre-attentive processing: the rapid visual mechanisms that allow people to notice differences in color, position, size, shape, and contrast before deliberate attention occurs.",
-        "Job-search interfaces contain dense amounts of information competing for attention. The research therefore asked how LinkedIn's visual hierarchy helps users quickly distinguish primary actions, job information, notifications, and supporting content.",
-      ],
-
-      subsections: [
-        {
-          heading: "Analysis Dimensions",
-          points: [
-            "Color and salience",
-            "Shape and iconography",
-            "Proximity",
-            "Alignment",
-            "Typography",
-            "Contrast",
-            "Visual grouping",
-          ],
-        },
-      ],
-    },
-
-    process: {
-      title: "Interface Evaluation",
-
-      content: [
-        "The analysis examined how LinkedIn visually prioritizes information before users begin consciously comparing job details.",
-        "Particular attention was given to whether visual grouping supported fast scanning or introduced unnecessary competition between interface elements.",
-      ],
-
-      subsections: [
-        {
-          heading: "Strengths",
-          points: [
-            "Blue action elements create clear visual salience",
-            "Notification badges use contrast effectively",
-            "Company logos provide recognizable scanning anchors",
-            "Vertical alignment supports predictable information grouping",
-            "Repeated icon patterns improve recognition",
-          ],
-        },
-        {
-          heading: "Opportunities",
-          points: [
-            "Increase contrast for secondary information",
-            "Strengthen separation between dense information groups",
-            "Improve prominence of key actions",
-            "Use clearer typographic hierarchy for secondary relationships",
-            "Provide stronger interaction feedback after user actions",
-          ],
-        },
-      ],
-    },
-
-    outcome: {
-      title: "Design Recommendations",
-
-      content: [
-        "The analysis showed that LinkedIn successfully uses several perceptual principles to organize a high-density environment, but small hierarchy improvements could further reduce visual search effort.",
-        "The project reinforced that visual design is not purely aesthetic. Contrast, spacing, alignment, and hierarchy directly influence how efficiently users can locate and interpret information.",
-      ],
-    },
-  },
-
-  /* =========================================================
-     LYFT
-  ========================================================= */
-
   {
     id: "lyft",
     title: "Lyft: Cognitive Load & Emotional Design",
-    year: "Spring 2025",
-    role: "UX Researcher",
-    icon: "bi-car-front",
+    organization: "Bentley University · HF700 Foundations in Human Factors",
+    role: "Sole author",
+    collaboration: "individual",
+    timeline: "May 2025",
+    completed: "2025-05",
+    kind: "paper",
+    scale: "brief",
+    lab: true,
+    disciplines: ["human-factors", "ux-research"],
 
-    brief:
-      "Human Factors analysis examining how working memory, cognitive load, feedback, and uncertainty affect ride-scheduling interactions.",
-
-    tags: [
-      "Cognitive Load",
-      "Behavioral Analysis",
-      "Interaction Design",
-      "Human Factors",
+    description:
+      "A cognitive review of Lyft's ride-booking flow through working memory, cognitive load and emotional regulation, and where the interface pushes too much onto the user's memory.",
+    summary:
+      "Booking a ride looks simple but taxes working memory, especially under time pressure. Drawing on Baddeley, Sweller and Pessoa, this paper evaluates five points in Lyft's booking flow and recommends making trip state persistently visible so users don't have to remember or re-verify earlier choices.",
+    highlights: [
+      "Weak confirmation and inconsistent state cues force users to reconstruct earlier decisions.",
+      "Similar ride options raise comparison load; grouping and progressive disclosure reduce it.",
+      "Clear transition feedback lowers uncertainty when time pressure is high.",
     ],
+    metrics: [],
+    challenge: { paragraphs: ["Where does Lyft's booking experience ask users to hold information the system could carry for them?"] },
+    approach: { paragraphs: ["Literature review across working memory, cognitive load theory, emotion–cognition interaction and trust in automation, applied to five interaction points."] },
+    insights: { paragraphs: ["Interfaces that ignore memory and emotional limits raise the risk of error, anxiety and mistrust."] },
+    outcomes: { paragraphs: ["Recommendations for persistent confirmation, grouped ride types and visible trip state across screens."] },
 
-    pdfLink: "/pdfs/Balance_memory.pdf",
-
-    overview: {
-      title: "Research Overview",
-      quote:
-        "A task can appear simple while still demanding significant mental effort from the person performing it.",
-
-      content: [
-        "This project examined the Lyft ride-scheduling experience through working-memory, cognitive-load, and emotional-regulation frameworks.",
-        "Ride booking becomes especially sensitive to cognitive friction because users may already be dealing with time pressure, unfamiliar locations, price comparisons, and uncertainty about whether they selected the correct destination or schedule.",
-        "The study therefore focused on moments where interface design requires users to remember information that could instead be supported externally by the system.",
-      ],
-    },
-
-    process: {
-      title: "Cognitive Analysis",
-
-      content: [
-        "Five important interaction points were analyzed for memory demand, information density, feedback quality, and emotional uncertainty.",
-        "Each interaction was evaluated by asking whether the interface reduces cognitive work or transfers unnecessary responsibility to the user's memory.",
-      ],
-
-      subsections: [
-        {
-          heading: "Breakdowns Identified",
-          points: [
-            "Weak confirmation forces users to remember previous selections",
-            "Similar ride options increase comparison demands",
-            "Limited grouping raises visual and cognitive load",
-            "Inconsistent state cues make users reconstruct earlier decisions",
-            "Unclear feedback can increase uncertainty under time pressure",
-          ],
-        },
-      ],
-    },
-
-    outcome: {
-      title: "Recommendations",
-
-      content: [
-        "Recommendations focused on making important state information visible so users do not have to repeatedly remember or verify earlier decisions.",
-        "The project demonstrated how reducing unnecessary cognitive work can improve both usability and emotional confidence.",
-      ],
-
-      subsections: [
-        {
-          heading: "Design Opportunities",
-          points: [
-            "Provide persistent confirmation of important selections",
-            "Group similar ride types",
-            "Use progressive disclosure for secondary options",
-            "Maintain visible trip state across screens",
-            "Provide clear transition feedback",
-            "Reduce uncertainty with immediate system responses",
-          ],
-        },
-      ],
-    },
+    tags: ["Cognitive Load", "Working Memory", "Emotional Design"],
+    resources: [{ label: "Read the Paper", href: "/pdfs/Balance_memory.pdf", type: "paper" }],
   },
-
-  /* =========================================================
-     MBTA
-  ========================================================= */
-
   {
     id: "mbta",
     title: "MBTA Go: Metacognitive Wayfinding",
-    year: "Spring 2025",
-    role: "UX Researcher",
-    icon: "bi-train-front",
+    organization: "Bentley University · HF700 Foundations in Human Factors",
+    role: "Sole author",
+    collaboration: "individual",
+    timeline: "Apr 2025",
+    completed: "2025-04",
+    kind: "paper",
+    scale: "brief",
+    lab: true,
+    disciplines: ["human-factors", "ux-research"],
 
-    brief:
-      "Human Factors research exploring how digital transit experiences can support planning, monitoring, error recovery, and user confidence during wayfinding.",
+    description:
+      "A design review of how MBTA Go and MBTA.com support, or interrupt, the planning, monitoring and recovery people rely on when navigating transit.",
+    summary:
+      "Transit apps should help people manage a journey, not just display data. Using metacognitive regulation and executive-function research, this paper reviews MBTA Go and MBTA.com and finds weak progress feedback, limited recovery support and app-to-website jumps that break users' mental model of the trip.",
+    highlights: [
+      "Clear starting actions and service alerts support goal-setting and adaptation.",
+      "Switching from the app to the website interrupts cognitive continuity.",
+      "Recommends visible trip status, progress indicators and stronger disruption guidance.",
+    ],
+    metrics: [],
+    challenge: { paragraphs: ["Do MBTA's digital tools help riders know not only what to do next, but whether their plan is working?"] },
+    approach: { paragraphs: ["Interface review grounded in Flavell, Nelson & Narens and Miyake's executive-function model, across the home screen, ticket history and commuter rail site."] },
+    insights: { paragraphs: ["Wayfinding should be designed as a continuous decision cycle, not a sequence of isolated screens."] },
+    outcomes: { paragraphs: ["Metacognitive scaffolding recommendations: preserve context, communicate progress, and support recovery when plans change."] },
 
-    tags: ["Metacognition", "Wayfinding", "Navigation Design", "Human Factors"],
+    tags: ["Metacognition", "Wayfinding", "Navigation Design"],
+    resources: [{ label: "Read the Paper", href: "/pdfs/Metacognitive_Wayfinding.pdf", type: "paper" }],
+  },
+  {
+    id: "figma",
+    title: "Figma: Prior Knowledge, Schemas & Mental Models",
+    organization: "Bentley University · HF700 Foundations in Human Factors",
+    role: "Sole author",
+    collaboration: "individual",
+    timeline: "Apr 2025",
+    completed: "2025-04",
+    kind: "paper",
+    scale: "brief",
+    lab: true,
+    disciplines: ["human-factors", "ux-research"],
 
-    pdfLink: "/pdfs/Metacognitive_Wayfinding.pdf",
+    description:
+      "An analysis of where Figma builds on what users already know and where it asks them to form entirely new mental models, grounded in schema theory.",
+    summary:
+      "Users never meet an interface with a blank slate. This paper applies schema theory, categorization models and mental models to Figma, finding that layers and repeated controls transfer familiar knowledge well, while component relationships demand new schemas from newcomers. It recommends scaffolding rather than removing complexity.",
+    highlights: [
+      "Layer hierarchies map onto familiar file-organization schemas.",
+      "Component relationships are the main learning barrier for new users.",
+      "Recommends contextual explanations, progressive disclosure and onboarding by experience level.",
+    ],
+    metrics: [],
+    challenge: { paragraphs: ["Does Figma support or conflict with users' schema-driven expectations?"] },
+    approach: { paragraphs: ["Review of navigation, terminology, hierarchy, components and controls through schema, prototype and exemplar theories."] },
+    insights: { paragraphs: ["Expert tools should scaffold users as their mental models grow more sophisticated."] },
+    outcomes: { paragraphs: ["Design recommendations for onboarding and progressive disclosure in professional tools."] },
 
-    overview: {
-      title: "Research Overview",
-      quote:
-        "Effective navigation tools should help people manage the journey, not simply display transportation data.",
+    tags: ["Mental Models", "Schema Theory", "Cognitive Psychology"],
+    resources: [{ label: "Read the Paper", href: "/pdfs/Prior_knoweldge.pdf", type: "paper" }],
+  },
+  {
+    id: "linkedin",
+    title: "LinkedIn Jobs: Pre-Attentive Perception",
+    organization: "Bentley University · HF700 Foundations in Human Factors",
+    role: "Sole author",
+    collaboration: "individual",
+    timeline: "Mar 2025",
+    completed: "2025-03",
+    kind: "paper",
+    scale: "brief",
+    lab: true,
+    disciplines: ["human-factors", "ux-research"],
 
-      content: [
-        "This project examined digital transit navigation through metacognitive regulation: the process people use to plan, monitor, evaluate, and adapt their own thinking.",
-        "Transit applications are especially dependent on this process because users continuously make decisions about routes, timing, transfers, disruptions, and whether they are still moving toward the correct destination.",
-        "The analysis therefore examined whether MBTA interfaces provide enough feedback for users to understand not only what they should do next, but also whether their current strategy is working.",
-      ],
+    description:
+      "How LinkedIn Jobs uses color, contrast, alignment and grouping to steer attention before people consciously read, and where its visual hierarchy competes with itself.",
+    summary:
+      "Before users read a page, their visual system has already decided what stands out. This paper reviews the biology of pre-attentive processing and applies it to LinkedIn Jobs, finding that blue actions, badges and logos create strong anchors, while dense secondary information and weak feedback slow visual search.",
+    highlights: [
+      "Blue action elements and notification badges create clear salience.",
+      "Company logos and vertical alignment act as scanning anchors.",
+      "Recommends stronger contrast and separation for secondary information.",
+    ],
+    metrics: [],
+    challenge: { paragraphs: ["How well does a dense job-search interface support fast, pre-attentive scanning?"] },
+    approach: { paragraphs: ["Literature review of early visual processing, applied to color, shape, proximity, alignment, typography and contrast in LinkedIn Jobs."] },
+    insights: { paragraphs: ["Contrast, spacing and hierarchy are functional, not decorative: they set how quickly people find information."] },
+    outcomes: { paragraphs: ["Targeted recommendations to reduce visual search effort."] },
 
-      subsections: [
-        {
-          heading: "Metacognitive Stages",
-          points: [
-            "Goal formation",
-            "Strategy selection",
-            "Progress monitoring",
-            "Error recognition",
-            "Adaptation",
-            "Post-task evaluation",
-          ],
-        },
-      ],
-    },
-
-    process: {
-      title: "Interface Evaluation",
-
-      content: [
-        "The MBTA Go experience and related digital interfaces were analyzed for their ability to support planning, flexibility, monitoring, and recovery.",
-        "Particular attention was given to moments where users transition between screens or platforms because these transitions can disrupt the mental model of an ongoing journey.",
-      ],
-
-      subsections: [
-        {
-          heading: "Strengths",
-          points: [
-            "Clear starting actions support initial goal formation",
-            "Search and browsing provide alternative route-discovery strategies",
-            "Directional controls help users verify trip logic",
-            "Service alerts provide information necessary for adaptation",
-          ],
-        },
-        {
-          heading: "Gaps",
-          points: [
-            "Limited progress feedback during trip planning",
-            "Weak confirmation of selected departure information",
-            "Platform transitions interrupt cognitive continuity",
-            "Recovery support is limited when conditions change",
-            "Some information requires users to maintain too much state mentally",
-          ],
-        },
-      ],
-    },
-
-    outcome: {
-      title: "Design Recommendations",
-
-      content: [
-        "The recommendations focused on creating a transit experience that actively supports users throughout the entire decision-making cycle.",
-        "Instead of treating wayfinding as a sequence of isolated screens, the interface should preserve context, communicate progress, and help users recover when their original plan changes.",
-      ],
-
-      subsections: [
-        {
-          heading: "Metacognitive Scaffolding",
-          points: [
-            "Strengthen the visual hierarchy of primary trip actions",
-            "Provide flexible filtering and route-selection strategies",
-            "Maintain visible route and trip status",
-            "Add clearer progress indicators",
-            "Provide stronger disruption and recovery guidance",
-            "Reduce unnecessary app-to-website transitions",
-          ],
-        },
-      ],
-    },
+    tags: ["Visual Perception", "Information Architecture", "Cognitive Science"],
+    resources: [{ label: "Read the Paper", href: "/pdfs/Pre_attentive.pdf", type: "paper" }],
   },
 ];
