@@ -1,0 +1,203 @@
+.page {
+  padding-top: clamp(3rem, 2rem + 4vw, 6rem);
+}
+
+.section {
+  margin-top: var(--space-section);
+}
+
+/* The Lab borrows from AlexOS 95: a terminal surface on a grid. */
+.terminal {
+  --ink: #eef2ed;
+  --ink-muted: #b0bdb7;
+  --term-bg: #121c19;
+  --term-line: rgb(238 242 237 / 0.12);
+  margin-top: calc(var(--space-8) * -0.25);
+  color: var(--ink);
+  background-color: var(--term-bg);
+  background-image:
+    linear-gradient(to right, rgb(121 184 169 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(121 184 169 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid #2b3b36;
+  overflow: hidden;
+}
+
+.termBar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  color: #101916;
+  background: #c5a679;
+}
+
+.prompt {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: #79b8a9;
+}
+
+.prompt span:first-child {
+  color: var(--ink-muted);
+  margin-right: 1ch;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 0.4ch;
+  vertical-align: -0.2em;
+  background: #c5a679;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+.listing {
+  list-style: none;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px dashed var(--term-line);
+}
+
+.file {
+  color: #79b8a9;
+  font-size: 0.75rem;
+}
+
+.entryTitle {
+  font-size: var(--fs-h4);
+  color: var(--ink);
+}
+
+.entryTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entryTitle a:hover {
+  text-decoration: underline;
+  text-decoration-color: #c5a679;
+}
+
+.entryTitle a:focus-visible,
+.entryMeta a:focus-visible {
+  outline-color: #c5a679;
+}
+
+.entryBrief {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+  max-width: 60ch;
+}
+
+.entryMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.entryMeta dt {
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.entryMeta dd {
+  margin: 0;
+}
+
+.entryMeta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #c5a679;
+}
+
+@media (min-width: 64rem) {
+  .entry {
+    grid-template-columns: 12rem minmax(0, 1fr) 16rem;
+    align-items: start;
+  }
+  .entryMeta {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .entryMeta div {
+    display: flex;
+    gap: 1ch;
+  }
+}
+
+/* Iterations */
+.iterations {
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.iteration {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.version {
+  color: var(--color-brand);
+  font-size: var(--fs-small);
+}
+
+.iterName {
+  font-size: var(--fs-h3);
+}
+
+.iterNote {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  max-width: 60ch;
+}
+
+.iterLink {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--color-brand);
+}
+
+@media (min-width: 64rem) {
+  .iteration {
+    grid-template-columns: 4rem 1fr auto;
+    align-items: center;
+  }
+  .iterLink {
+    grid-column: auto;
+  }
+}

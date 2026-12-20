@@ -1,3 +1,9 @@
+# Alex Chea · Portfolio (v2: editorial studio)
+
+> **Redesign branch `redesign/editorial-studio`.** The AlexOS 95 desktop interface has been rebuilt as an editorial, evidence-led portfolio on the same stack (React 18, TypeScript, Vite, React Router, CSS Modules). See [REDESIGN.md](./REDESIGN.md) for the design system, architecture, file changes and known limitations. The notes below describe v1 and are kept for the AlexOS 95 case study.
+
+---
+
 # AlexOS 95 - Retro Desktop Portfolio
 
 A Windows 95-inspired interactive portfolio built with **React**, **TypeScript**, and **Vite**. This redesign transforms my portfolio from a developer-centric showcase into a narrative-driven experience that embodies my UX research identity.
