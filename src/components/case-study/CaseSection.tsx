@@ -1,79 +1,49 @@
-import type { ResolvedSection } from "../../lib/projects";
-import { parseRatingList, parseScaledValue } from "../../lib/projects";
-import { RatingBars, StatList } from "../ui/Metrics";
+import type { ReactNode } from "react";
+import type { ContentSection } from "../../data/projectData";
+import { RatingBars } from "../ui/Metrics";
 import styles from "./CaseStudy.module.css";
 
 interface CaseSectionProps {
-  item: ResolvedSection;
+  id: string;
   number: string;
-  /** Paragraph indexes already shown elsewhere (e.g. the contribution callout). */
-  skipParagraphs?: number[];
+  label: string;
+  section?: ContentSection;
+  children?: ReactNode;
 }
 
-/** One long-form case-study section, rendered from whatever the data provides. */
-export function CaseSection({ item, number, skipParagraphs = [] }: CaseSectionProps) {
-  const { key, label, section } = item;
-  const headingId = `${key}-title`;
-  const paragraphs = section.content.filter((_, i) => !skipParagraphs.includes(i));
-  const metrics = section.metrics ?? [];
-  const scaled = metrics.filter((m) => parseScaledValue(m.value));
-  const plain = metrics.filter((m) => !parseScaledValue(m.value));
-
+/** One project-page section, rendered from whatever the data provides. */
+export function CaseSection({ id, number, label, section, children }: CaseSectionProps) {
+  const headingId = `${id}-title`;
   return (
-    <section id={key} aria-labelledby={headingId} className={styles.section}>
-      <p className={`mono ${styles.sectionLabel}`}>
-        {number} · {label}
-      </p>
+    <section id={id} aria-labelledby={headingId} className={styles.section}>
+      <p className={`mono ${styles.sectionLabel}`}>{number}</p>
       <h2 id={headingId} className={styles.sectionTitle}>
-        {section.title || label}
+        {label}
       </h2>
 
-      {section.quote && (
-        <blockquote className={styles.pullQuote}>
-          <p>{section.quote}</p>
-        </blockquote>
-      )}
-
-      {paragraphs.length > 0 && (
+      {section && section.paragraphs.length > 0 && (
         <div className={styles.prose}>
-          {paragraphs.map((p, i) => (
+          {section.paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
       )}
 
-      {section.subsections && section.subsections.length > 0 && (
-        <div className={styles.subsections}>
-          {section.subsections.map((sub) => {
-            const ratings = parseRatingList(sub.points);
-            return (
-              <div
-                key={sub.heading}
-                className={`${styles.subsection} ${ratings ? styles.subsectionWide : ""}`}
-              >
-                <h3 className={styles.subsectionTitle}>{sub.heading}</h3>
-                {ratings ? (
-                  <RatingBars metrics={ratings} caption="Participant ratings, scale 0–5" />
-                ) : (
-                  <ul className={styles.points}>
-                    {sub.points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
+      {section?.bullets && section.bullets.length > 0 && (
+        <ul className={styles.points}>
+          {section.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      )}
+
+      {section?.ratings && section.ratings.length > 0 && (
+        <div className={styles.chartBlock}>
+          <RatingBars metrics={section.ratings} caption={section.ratingsCaption} />
         </div>
       )}
 
-      {metrics.length > 0 && (
-        <div className={styles.evidence}>
-          <p className={`mono ${styles.evidenceLabel}`}>Evidence</p>
-          {plain.length > 0 && <StatList metrics={plain} />}
-          {scaled.length > 0 && <RatingBars metrics={scaled} />}
-        </div>
-      )}
+      {children}
     </section>
   );
 }

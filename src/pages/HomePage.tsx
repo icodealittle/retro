@@ -9,10 +9,38 @@ import { ContactLinks } from "../components/ui/ContactLinks";
 import { Icon } from "../components/ui/Icon";
 import styles from "./HomePage.module.css";
 
+function MoreWork() {
+  const older = projects.length - getFeaturedProjects().length;
+  return (
+    <aside className={styles.indexCard} aria-label="More work">
+      <p className="mono">Archive</p>
+      <p className={styles.indexCount}>
+        {String(older).padStart(2, "0")}
+        <span> more projects</span>
+      </p>
+      <p className={styles.indexNote}>
+        Earlier case studies, human factors research papers, a behavioral experiment and the original
+        AlexOS 95 build.
+      </p>
+      <ButtonLink to="/portfolio" variant="text" icon="arrow-right">
+        View all projects
+      </ButtonLink>
+    </aside>
+  );
+}
+
 export default function HomePage() {
   usePageMeta();
   const featured = getFeaturedProjects();
-  const [first, second, third, fourth, fifth] = featured;
+  // Rhythm: one large feature, then a pair, repeating. A leftover
+  // single project is paired with the "more work" card.
+  const needsIndexCard = featured.length % 3 === 2;
+  const body = needsIndexCard ? featured.slice(0, -1) : featured;
+  const rows: (typeof featured)[] = [];
+  for (let i = 0; i < body.length; i += 3) {
+    rows.push(body.slice(i, i + 1));
+    if (body.length > i + 1) rows.push(body.slice(i + 1, i + 3));
+  }
 
   return (
     <>
@@ -85,35 +113,40 @@ export default function HomePage() {
         <SectionHeading
           id="work-title"
           eyebrow="01 — Selected work"
-          title="Research that changed what got built."
-          intro="Five projects across healthcare AI, enterprise adoption, voice interfaces and medical devices. Each one shows the problem, my role, and the evidence behind the decisions."
+          title="Recent work, newest first."
+          intro="My most recent projects across healthcare AI, research and product strategy. Each one shows the problem, my role, and the evidence behind the decisions."
+          action={
+            <ButtonLink to="/portfolio" variant="text" icon="arrow-right">
+              View all projects
+            </ButtonLink>
+          }
         />
 
         <div className={styles.workFlow}>
-          {first && <ProjectPreview project={first} variant="feature" />}
-          <div className={styles.workPair}>
-            {second && <ProjectPreview project={second} />}
-            {third && <ProjectPreview project={third} />}
-          </div>
-          {fourth && <ProjectPreview project={fourth} variant="feature" reverse />}
-          <div className={styles.workPair}>
-            {fifth && <ProjectPreview project={fifth} />}
-            <aside className={styles.indexCard} aria-label="More work">
-              <p className="mono">Index</p>
-              <p className={styles.indexCount}>
-                {String(projects.length).padStart(2, "0")}
-                <span> projects</span>
-              </p>
-              <p className={styles.indexNote}>
-                Including cognitive-psychology studies, a behavioral A/B experiment and the original
-                AlexOS 95 build.
-              </p>
-              <ButtonLink to="/portfolio" variant="text" icon="arrow-right">
-                Browse all work
-              </ButtonLink>
-            </aside>
-          </div>
+          {rows.map((row, i) =>
+            row.length === 1 ? (
+              <ProjectPreview key={row[0].id} project={row[0]} variant="feature" reverse={i % 4 === 2} />
+            ) : (
+              <div key={row.map((p) => p.id).join()} className={styles.workPair}>
+                {row.map((p) => (
+                  <ProjectPreview key={p.id} project={p} />
+                ))}
+              </div>
+            ),
+          )}
+          {needsIndexCard && (
+            <div className={styles.workPair}>
+              <ProjectPreview project={featured[featured.length - 1]} />
+              <MoreWork />
+            </div>
+          )}
         </div>
+
+        <p className={styles.viewAll}>
+          <ButtonLink to="/portfolio" variant="secondary" icon="arrow-right">
+            View all {projects.length} projects
+          </ButtonLink>
+        </p>
       </section>
 
       {/* --------------------------------------------- How I work */}
@@ -180,7 +213,7 @@ export default function HomePage() {
             <ol className={styles.timeline}>
               {education.map((e) => (
                 <li key={e.institution}>
-                  <span className={`mono ${styles.period}`}>{e.status}</span>
+                  <span className={`mono ${styles.period}`}>{e.period}</span>
                   <span className={styles.role}>{e.institution}</span>
                   <span className={styles.org}>{e.credential}</span>
                 </li>

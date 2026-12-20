@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Project } from "../lib/projects";
-import { getPreviewMetrics } from "../lib/projects";
-import { categories, kindLabels } from "../data/projectMeta";
+import { disciplineLabel } from "../lib/projects";
+import { disciplines } from "../data/projectData";
 import { StatList } from "./ui/Metrics";
 import { ResponsiveImage } from "./ui/ResponsiveImage";
 import { Icon } from "./ui/Icon";
@@ -18,12 +18,6 @@ interface ProjectPreviewProps {
   reverse?: boolean;
 }
 
-function categoryLabels(project: Project) {
-  return project.meta.categories
-    .map((id) => categories.find((c) => c.id === id)?.label)
-    .filter(Boolean) as string[];
-}
-
 // Tones cycle by project number so neighbouring plates differ.
 const tones = [styles.toneBrand, styles.toneInk, styles.toneCool, styles.toneSunken, styles.toneWarm];
 
@@ -37,10 +31,18 @@ function Plate({ project, compact = false }: { project: Project; compact?: boole
     >
       <div className={`mono ${styles.plateTop}`}>
         <span>AC/{project.number}</span>
-        <span>{project.meta.categories.map((id) => categories.find((c) => c.id === id)?.short).join(" · ")}</span>
+        <span>
+          {project.disciplines
+            .slice(0, 3)
+            .map((id) => disciplines.find((c) => c.id === id)?.short)
+            .join(" · ")}
+        </span>
       </div>
-      {project.overview.quote && !compact && (
-        <p className={styles.plateQuote}>“{project.overview.quote}”</p>
+      {!compact && project.metrics[0] && (
+        <p className={styles.plateStat}>
+          <span>{project.metrics[0].value}</span>
+          <span className="mono">{project.metrics[0].label}</span>
+        </p>
       )}
       <p className={styles.plateName}>{project.name}</p>
     </div>
@@ -48,9 +50,8 @@ function Plate({ project, compact = false }: { project: Project; compact?: boole
 }
 
 /**
- * One preview structure, three densities. The whole block is
- * clickable through the title link, so there is one tab stop and
- * one accessible name per project.
+ * One preview structure at three densities. The whole block is
+ * clickable through the title link: one tab stop, one accessible name.
  */
 export function ProjectPreview({
   project,
@@ -60,6 +61,7 @@ export function ProjectPreview({
 }: ProjectPreviewProps) {
   const H = headingLevel === 2 ? "h2" : "h3";
   const href = `/project/${project.id}`;
+  const category = disciplineLabel(project.disciplines[0]);
 
   if (variant === "row") {
     return (
@@ -73,25 +75,24 @@ export function ProjectPreview({
           </H>
           {project.subtitle && <p className={styles.rowSubtitle}>{project.subtitle}</p>}
         </div>
-        <p className={`mono ${styles.rowMeta}`}>{project.meta.domain}</p>
+        <p className={`mono ${styles.rowMeta}`}>{category}</p>
         <p className={styles.rowRole}>{project.role}</p>
-        <p className={`mono ${styles.rowYear}`}>{project.year}</p>
+        <p className={`mono ${styles.rowYear}`}>{project.timeline}</p>
         <Icon name="arrow-right" className={styles.rowArrow} />
       </article>
     );
   }
 
-  const metrics = getPreviewMetrics(project, variant === "feature" ? 3 : 2);
-  const labels = categoryLabels(project);
+  const metrics = project.metrics.slice(0, 2);
 
   return (
     <article
       className={[styles.preview, styles[variant], reverse ? styles.reverse : ""].join(" ")}
     >
       <div className={styles.media}>
-        {project.meta.cover ? (
+        {project.cover ? (
           <ResponsiveImage
-            image={project.meta.cover}
+            image={project.cover}
             className={styles.image}
             sizes={variant === "feature" ? "(min-width: 64rem) 55vw, 100vw" : "(min-width: 64rem) 45vw, 100vw"}
           />
@@ -102,9 +103,13 @@ export function ProjectPreview({
 
       <div className={styles.text}>
         <p className={`mono ${styles.meta}`}>
-          <span>{project.number}</span>
-          <span aria-hidden="true">/</span>
-          <span>{project.meta.context || labels[0]}</span>
+          <span>{category}</span>
+          {project.organization && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span>{project.organization.split(" · ")[0]}</span>
+            </>
+          )}
         </p>
 
         <H className={styles.title}>
@@ -121,22 +126,16 @@ export function ProjectPreview({
           </div>
           <div>
             <dt className="mono">Timeline</dt>
-            <dd>{project.year}</dd>
+            <dd>{project.timeline}</dd>
           </div>
-          {project.meta.kind && (
-            <div>
-              <dt className="mono">Type</dt>
-              <dd>{kindLabels[project.meta.kind]}</dd>
-            </div>
-          )}
         </dl>
 
-        <p className={styles.brief}>{project.brief}</p>
+        <p className={styles.brief}>{project.description}</p>
 
         {metrics.length > 0 && <StatList metrics={metrics} className={styles.metrics} />}
 
         <p className={`mono ${styles.cta}`} aria-hidden="true">
-          Read case study <Icon name="arrow-right" size={16} />
+          View project <Icon name="arrow-right" size={16} />
         </p>
       </div>
     </article>

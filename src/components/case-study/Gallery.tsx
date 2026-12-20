@@ -1,4 +1,4 @@
-import type { ProjectImage } from "../../data/projectMeta";
+import type { ProjectImage } from "../../data/projectData";
 import { ResponsiveImage } from "../ui/ResponsiveImage";
 import styles from "./CaseStudy.module.css";
 

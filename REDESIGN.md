@@ -28,13 +28,21 @@ Branch: `redesign/editorial-studio`. Stack unchanged: React 18, TypeScript, Vite
 
 **Motion.** 150–300ms. Route fade, hover nudges, menu drop. All motion is off under `prefers-reduced-motion`.
 
+## Content model (v2.1)
+
+`src/data/projectData.ts` is the only source of project content. Each project has: overview metadata (role, team, organization, timeline, `completed` as YYYY-MM, disciplines, kind), a 25–40-word `description` for previews, a 40–60-word `summary`, 3–5 `highlights`, headline `metrics`, four sections (`challenge`, `approach`, `insights`, `outcomes`), an optional `contribution` paragraph that separates Alex's work from the team's, and a `resources` list of verified links.
+
+- **Home selection is automatic.** `getFeaturedProjects()` takes the five most recent `scale: "case-study"` projects by `completed`. Set `featured: true` to pin a project or `featured: false` to keep it off the home page.
+- **Work page** lists everything newest first, with case studies as cards and papers/experiments as index rows, filtered by six disciplines (`?category=` in the URL).
+- **Project numbers** follow recency (01 = newest); previous/next links read "Newer" and "Older".
+- New projects: `genai-healthcare-trust-cues` (HF795 survey study, Fall 2026) and `badavas-experiential-learning` (HF775 Badavas Center challenge, Fall 2026). Their documents live in `public/pdfs/` and their slide images in `public/assets/images/projects/` (JPEG) and `optimized/` (WebP).
+
 ## Architecture
 
 ```
 src/
   data/
-    projectData.ts     unchanged: still the single source of project content
-    projectMeta.ts     presentation only: categories, featured order, imagery, which metrics to surface
+    projectData.ts     single source of project content, taxonomy and imagery
     profile.ts         experience, education, skills, achievements, contact (moved out of the old Home)
     navigation.ts
   lib/projects.ts      joins data + meta; section order, metrics, link labelling, rating parsing
@@ -73,7 +81,9 @@ No metrics, quotes, participant counts, outcomes or images were invented. Every 
 - **Per-page metadata is client-side.** Titles, descriptions and OG tags update in the browser. Crawlers and link-preview bots that don't run JavaScript see the defaults in `index.html`. Fixing that needs prerendering, which is out of scope for this stack constraint.
 - **`og:image` is a relative path.** Most platforms need an absolute URL. Set it once the production domain is confirmed.
 - **Fonts load from Google Fonts.** Self-hosting would remove a third-party request but needs either font files in `public/` or a `@fontsource` dependency.
-- **Welch's** `pdfLink` points to `/pdfs/Generative_AI_Adoption_Welchs.pdf`, which doesn't exist. It is hidden behind the existing "not publicly available" notice, as before.
-- **Unlinked PDFs:** `Sanofi.pdf`, `Hydra-Trim.pdf` and `AlexOS 95.pdf` are in `public/pdfs/` but the case studies link to Figma, Google Drive and GitHub instead. Left as is.
+- **Welch's** has no public materials; the broken PDF link was removed and the "not publicly available" note kept.
+- **Unverified external links:** the Figma deck (EasePatch), Google Drive file (Hydra-Trim) and Vercel prototype (Badavas) could not be opened from the build environment. GitHub repositories and every local PDF were verified.
+- **Roles on the two new projects** ("Co-researcher", "Co-researcher & designer") are inferred from team authorship; the source documents don't state individual roles.
+- **Hydra-Trim timeline** keeps Nov 2024 – Apr 2025 from the previous data; the case-study PDF says November 2024 – March 2025.
 - **Lighthouse** wasn't run in this environment. The usual blockers (render-blocking CSS, oversized images, layout shift from unsized images) are addressed.
 - ESLint packages referenced by `eslint.config.js` aren't in `devDependencies`, so lint wasn't run (unchanged from before).

@@ -1,31 +1,30 @@
 import { useSearchParams } from "react-router-dom";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { projects, projectsInCategory } from "../lib/projects";
-import { categories, type CategoryId } from "../data/projectMeta";
+import { projects, projectsInDiscipline } from "../lib/projects";
+import { disciplines, type Discipline } from "../data/projectData";
 import { ProjectPreview } from "../components/ProjectPreview";
 import { SectionHeading } from "../components/ui/SectionHeading";
 import styles from "./WorkPage.module.css";
 
-type Filter = CategoryId | "all";
+type Filter = Discipline | "all";
 
 function isFilter(value: string | null): value is Filter {
-  return value === "all" || categories.some((c) => c.id === value);
+  return value === "all" || disciplines.some((c) => c.id === value);
 }
 
 export default function WorkPage() {
   usePageMeta(
     "Work",
-    "Case studies by Alex Chea in human-centered AI, UX research, product design, engineering, and healthcare human factors.",
+    "Every project by Alex Chea, newest first: human-centered AI, UX research, human factors, product strategy, engineering and data.",
   );
   const [params, setParams] = useSearchParams();
   const raw = params.get("category");
   const filter: Filter = isFilter(raw) ? raw : "all";
 
-  const results = projectsInCategory(filter);
-  const featured = results
-    .filter((p) => p.meta.featuredRank !== undefined)
-    .sort((a, b) => (a.meta.featuredRank ?? 0) - (b.meta.featuredRank ?? 0));
-  const rest = results.filter((p) => p.meta.featuredRank === undefined);
+  // projects are already ordered newest first.
+  const results = projectsInDiscipline(filter);
+  const caseStudies = results.filter((p) => p.scale === "case-study");
+  const briefs = results.filter((p) => p.scale === "brief");
 
   const select = (next: Filter) => {
     const nextParams = new URLSearchParams(params);
@@ -36,7 +35,7 @@ export default function WorkPage() {
 
   const options: { id: Filter; label: string; count: number }[] = [
     { id: "all", label: "All work", count: projects.length },
-    ...categories.map((c) => ({ id: c.id, label: c.label, count: projectsInCategory(c.id).length })),
+    ...disciplines.map((c) => ({ id: c.id, label: c.label, count: projectsInDiscipline(c.id).length })),
   ];
   const activeLabel = options.find((o) => o.id === filter)?.label ?? "All work";
 
@@ -44,9 +43,9 @@ export default function WorkPage() {
     <div className={`container ${styles.page}`}>
       <SectionHeading
         level={1}
-        eyebrow={`Work — ${String(projects.length).padStart(2, "0")} projects`}
+        eyebrow={`Work — ${String(projects.length).padStart(2, "0")} projects, newest first`}
         title="Work"
-        intro="Client engagements, industry challenges, working prototypes and academic research. Filter by discipline, or read the index straight through."
+        intro="Client engagements, industry challenges, graduate research and independent builds. Filter by discipline, or read straight through."
       />
 
       <div className={styles.filters} role="group" aria-label="Filter projects by discipline">
@@ -68,30 +67,26 @@ export default function WorkPage() {
         Showing {results.length} of {projects.length} · {activeLabel}
       </p>
 
-      {featured.length > 0 && (
-        <section aria-labelledby="featured-title" className={styles.block}>
-          <h2 id="featured-title" className={`mono ${styles.blockLabel}`}>
-            Featured case studies
+      {caseStudies.length > 0 && (
+        <section aria-labelledby="case-studies-title" className={styles.block}>
+          <h2 id="case-studies-title" className={`mono ${styles.blockLabel}`}>
+            Case studies
           </h2>
           <div className={styles.featuredGrid}>
-            {featured.map((p, i) => (
-              <ProjectPreview
-                key={p.id}
-                project={p}
-                variant={i === 0 && featured.length > 1 ? "feature" : "split"}
-              />
+            {caseStudies.map((p) => (
+              <ProjectPreview key={p.id} project={p} variant="split" />
             ))}
           </div>
         </section>
       )}
 
-      {rest.length > 0 && (
-        <section aria-labelledby="index-title" className={styles.block}>
-          <h2 id="index-title" className={`mono ${styles.blockLabel}`}>
-            {featured.length ? "Research, experiments & builds" : "Projects"}
+      {briefs.length > 0 && (
+        <section aria-labelledby="briefs-title" className={styles.block}>
+          <h2 id="briefs-title" className={`mono ${styles.blockLabel}`}>
+            Research papers & experiments
           </h2>
           <div className={styles.rows}>
-            {rest.map((p) => (
+            {briefs.map((p) => (
               <ProjectPreview key={p.id} project={p} variant="row" />
             ))}
           </div>
